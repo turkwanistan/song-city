@@ -1,0 +1,444 @@
+{
+  "bars": [],
+  "camera": {
+    "shots": [
+      {
+        "end": 1.0,
+        "start": 0.0,
+        "target": "active",
+        "type": "establishing"
+      },
+      {
+        "end": 2.0,
+        "priority": 3,
+        "start": 0.8,
+        "target": "all",
+        "type": "final-sculpture"
+      }
+    ]
+  },
+  "curves": {
+    "hz": 10.0,
+    "samples": [
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977684,
+        "next_transition": null,
+        "onset": 0.0,
+        "pan": 0.0,
+        "percussiveness": 0.022316,
+        "spectral_motion": 0.0,
+        "t": 0.0,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 0.1,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 0.2,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 0.3,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 0.4,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 0.5,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 0.6,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 0.7,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 0.8,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 0.9,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 1.0,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 1.1,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 1.2,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 1.3,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 1.4,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 1.5,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 1.6,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 1.7,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 1.8,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 1.0,
+        "brightness": 0.0,
+        "energy": 0.0,
+        "harmonicity": 0.977639,
+        "next_transition": null,
+        "onset": 0.024471,
+        "pan": 0.0,
+        "percussiveness": 0.022361,
+        "spectral_motion": 0.002377,
+        "t": 1.9,
+        "time_to_transition": null,
+        "width": 0.0
+      },
+      {
+        "anticipation": 0.0,
+        "bass": 0.998453,
+        "brightness": 1e-06,
+        "energy": 0.0,
+        "harmonicity": 0.613115,
+        "next_transition": null,
+        "onset": 0.155997,
+        "pan": 0.0,
+        "percussiveness": 0.386885,
+        "spectral_motion": 0.155997,
+        "t": 1.98,
+        "time_to_transition": null,
+        "width": 0.0
+      }
+    ]
+  },
+  "events": {
+    "beats": [],
+    "onsets": [
+      {
+        "strength": 0.047963,
+        "time": 0.06
+      },
+      {
+        "strength": 0.047963,
+        "time": 0.26
+      },
+      {
+        "strength": 0.047963,
+        "time": 0.46
+      },
+      {
+        "strength": 0.047963,
+        "time": 0.66
+      },
+      {
+        "strength": 0.047963,
+        "time": 0.86
+      },
+      {
+        "strength": 0.047963,
+        "time": 1.06
+      },
+      {
+        "strength": 0.047963,
+        "time": 1.26
+      },
+      {
+        "strength": 0.047963,
+        "time": 1.46
+      },
+      {
+        "strength": 0.047963,
+        "time": 1.66
+      },
+      {
+        "strength": 0.047963,
+        "time": 1.86
+      }
+    ],
+    "transitions": []
+  },
+  "global": {
+    "bpm": null,
+    "camera_intensity": 0.35,
+    "density_budget": 0.282448,
+    "dynamic_range": 0.0,
+    "fragility": 0.005439,
+    "massiveness": 0.99999,
+    "silence": false,
+    "spatial_scale": 134.99935,
+    "spatiality": 0.0
+  },
+  "metadata": {
+    "ballet_plan_version": "0.1",
+    "deterministic_seed": "17544060155179203694",
+    "duration": 2.0,
+    "seed": 0,
+    "source_filename": "sine_60hz.wav",
+    "source_sha256": "03ebb23597d1658b7e9599387bba311e7e2440fc67327033a733fb916c88d55b",
+    "telemetry_schema_version": "0.1"
+  },
+  "motifs": {
+    "FREE": {
+      "architecture": "monolith",
+      "articulation": 0.0,
+      "base_spread": 0.752448,
+      "bodies": [
+        {
+          "angular_rate": 0.0,
+          "eccentricity": 0.0,
+          "id": "free-0",
+          "inclination": 0.0,
+          "orbit_radius": 0.0,
+          "phase": 0.0,
+          "primary": true,
+          "radius": 11.290125,
+          "vertical_bias": -0.010878
+        },
+        {
+          "angular_rate": 0.185326,
+          "eccentricity": 0.029721,
+          "id": "free-1",
+          "inclination": -0.145101,
+          "orbit_radius": 18.473571,
+          "phase": 4.062659,
+          "primary": false,
+          "radius": 3.465647,
+          "vertical_bias": 0.0
+        }
+      ],
+      "fragility": 0.005439,
+      "id": "FREE",
+      "massiveness": 0.99999,
+      "plane_tilt": 0.167152,
+      "precession": -0.032281,
+      "ring_count": 2
+    }
+  },
+  "sections": []
+}

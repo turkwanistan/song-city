@@ -1,0 +1,81 @@
+[
+  {
+    "duration": 16.0,
+    "id": "abab",
+    "motifs": [
+      "A",
+      "B"
+    ]
+  },
+  {
+    "duration": 12.0,
+    "id": "accented_4_4",
+    "motifs": [
+      "A"
+    ]
+  },
+  {
+    "duration": 4.0,
+    "id": "amplitude_ramp",
+    "motifs": [
+      "FREE"
+    ]
+  },
+  {
+    "duration": 10.0,
+    "id": "click_120",
+    "motifs": [
+      "A"
+    ]
+  },
+  {
+    "duration": 8.0,
+    "id": "gradual_buildup",
+    "motifs": [
+      "A"
+    ]
+  },
+  {
+    "duration": 8.0,
+    "id": "hard_transition",
+    "motifs": [
+      "A",
+      "B"
+    ]
+  },
+  {
+    "duration": 6.0,
+    "id": "harmonic_impulses",
+    "motifs": [
+      "A"
+    ]
+  },
+  {
+    "duration": 2.0,
+    "id": "silence",
+    "motifs": [
+      "FREE"
+    ]
+  },
+  {
+    "duration": 2.0,
+    "id": "sine_60hz",
+    "motifs": [
+      "FREE"
+    ]
+  },
+  {
+    "duration": 2.0,
+    "id": "sine_8khz",
+    "motifs": [
+      "FREE"
+    ]
+  },
+  {
+    "duration": 8.0,
+    "id": "stereo_motion",
+    "motifs": [
+      "FREE"
+    ]
+  }
+]
