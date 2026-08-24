@@ -82,3 +82,20 @@ Browser evidence on Bob Moses:
 - continuous musical contrast away from transitions: at `20s`, smoothed energy/bass/width drive a tight warm state (`color_drive ~0.081`, orbit scale `~0.835`); at `160s`, lower bass and wider stereo produce a more open/cool state (`color_drive ~0.588`, orbit scale `~0.922`).
 
 The acceptance goal is perceptual: the viewer should be able to watch an ordinary 20–30 second passage and see the music continuously affecting the same understandable solar system even when no major structural event occurs.
+
+## Multi-channel reactivity pass
+
+Human review of the first persistent-system pass found that bass/star pulsing was the only clearly legible music response and the remaining planets read as a boring orbital screensaver. The current renderer therefore robust-normalizes each song's smoothed signals against its own p05/p95 range before visual mapping. Raw telemetry remains unchanged. This is especially important for dimensions such as brightness and spectral motion whose raw values are commonly far below bass/energy.
+
+Current continuous visual roles are intentionally distinct:
+
+- energy: system-wide orbital tightening, luminosity, motion rate;
+- bass: secondary gravity/star-mass bias rather than the dominant pulse;
+- brightness: color temperature, orbit eccentricity, atmospheres, magnetic/coronal arcs;
+- stereo width: physical 3D orbital-plane spread and belt thickness;
+- harmonicity: planet-to-planet resonance links and long coherent trails;
+- spectral motion: orbital warp plus activated debris/comet streaks;
+- percussiveness/onsets: debris activity and outward rhythm waves;
+- pan: only a slow small system-plane bias, never camera shake.
+
+The core continuity invariant remains: planet identities and orbital phase are persistent/integrated; music may deform the field but must not teleport bodies. Director camera remains independent of telemetry.

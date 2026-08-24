@@ -52,7 +52,7 @@ function rotate(p, x = 0, y = 0, z = 0) { return rotZ(rotY(rotX(p, x), y), z); }
 function buildReactivityTimeline() {
   const source = plan.curves.samples;
   if (!source.length) { reactivityTimeline = []; return; }
-  const keys = ['energy', 'bass', 'brightness', 'width', 'percussiveness', 'harmonicity', 'pan'];
+  const keys = ['energy', 'bass', 'brightness', 'width', 'percussiveness', 'harmonicity', 'spectral_motion', 'onset', 'pan'];
   const radius = { short: 4, medium: 14, long: 32 };
   const averaged = (i, r, key) => {
     let sum = 0, weight = 0;
@@ -73,20 +73,46 @@ function buildReactivityTimeline() {
     }
     return item;
   });
+
+  // Give every musical dimension a useful visual range without changing the
+  // underlying telemetry. Raw brightness/motion values are often an order of
+  // magnitude smaller than bass/energy, so direct 0..1 mapping makes them
+  // visually disappear. Robust per-song p05/p95 normalization preserves the
+  // song's internal contrast while ignoring isolated spikes.
+  const percentile = (values, q) => {
+    const sorted = [...values].sort((a, b) => a - b);
+    const pos = clamp(q) * Math.max(0, sorted.length - 1);
+    const lo = Math.floor(pos), hi = Math.min(sorted.length - 1, lo + 1), f = pos - lo;
+    return lerp(sorted[lo] || 0, sorted[hi] || 0, f);
+  };
+  const normalKeys = ['energy', 'bass', 'brightness', 'width', 'percussiveness', 'harmonicity', 'spectral_motion', 'onset'];
+  for (const key of normalKeys) {
+    const values = reactivityTimeline.map(x => x[key]);
+    const lo = percentile(values, 0.05), hi = percentile(values, 0.95), span = Math.max(1e-5, hi - lo);
+    for (const item of reactivityTimeline) {
+      const relative = clamp((item[key] - lo) / span);
+      // Energy/bass already have meaningful absolute scale; preserve some of it.
+      const absoluteWeight = (key === 'energy' || key === 'bass') ? 0.28 : 0.08;
+      item[key + 'N'] = clamp(relative * (1 - absoluteWeight) + clamp(item[key]) * absoluteWeight);
+    }
+  }
+  const pan95 = Math.max(0.03, percentile(reactivityTimeline.map(x => Math.abs(x.pan)), 0.95));
+  for (const item of reactivityTimeline) item.panN = clamp(item.pan / pan95, -1, 1);
+
   let clock = 0;
   reactivityTimeline[0].motionClock = 0;
   for (let i = 1; i < reactivityTimeline.length; i++) {
     const a = reactivityTimeline[i - 1], b = reactivityTimeline[i];
     const dt = Math.max(0, b.t - a.t);
-    const speedA = 0.82 + 0.24 * a.energy + 0.08 * a.percussiveness;
-    const speedB = 0.82 + 0.24 * b.energy + 0.08 * b.percussiveness;
+    const speedA = 0.72 + 0.42 * a.energyN + 0.18 * a.percussivenessN;
+    const speedB = 0.72 + 0.42 * b.energyN + 0.18 * b.percussivenessN;
     clock += dt * (speedA + speedB) * 0.5;
     b.motionClock = clock;
   }
 }
 function reactivityAt(t) {
   const s = reactivityTimeline;
-  if (!s || !s.length) return { energy: 0, bass: 0, brightness: 0, width: 0, percussiveness: 0, harmonicity: 0, pan: 0, motionClock: t };
+  if (!s || !s.length) return { energy: 0, bass: 0, brightness: 0, width: 0, percussiveness: 0, harmonicity: 0, spectral_motion: 0, onset: 0, energyN: 0, bassN: 0, brightnessN: 0, widthN: 0, percussivenessN: 0, harmonicityN: 0, spectral_motionN: 0, onsetN: 0, panN: 0, pan: 0, motionClock: t };
   if (t <= s[0].t) return s[0];
   if (t >= s.at(-1).t) {
     const last = { ...s.at(-1) };
@@ -200,35 +226,57 @@ function buildSystem() {
       shade: rng.range(0.72, 1.0),
     });
   }
-  return { starRadius, planets };
+  const outerOrbit = planets.length ? planets.at(-1).orbit : 35;
+  const debris = [];
+  for (let i = 0; i < 110; i++) {
+    debris.push({
+      phase: rng.range(0, Math.PI * 2),
+      orbit: outerOrbit * rng.range(1.08, 1.42),
+      rate: rng.range(0.012, 0.031) * (rng.next() > 0.28 ? 1 : -1),
+      inclination: rng.range(-0.18, 0.18),
+      size: rng.range(0.24, 0.85),
+      alpha: rng.range(0.30, 1.0),
+    });
+  }
+  return { starRadius, planets, debris };
 }
 
 function dynamicState(t) {
   const music = reactivityAt(t), cfg = configurationAt(t), spectacle = spectacleAt(t);
-  const pressure = clamp(0.48 * music.energy + 0.34 * music.bass + 0.18 * music.percussiveness);
-  const beat = Math.max(eventPulse(plan.events.beats, t, 0.22), eventPulse(plan.events.onsets, t, 0.11) * 0.28);
-  const orbitCompression = 1 - 0.13 * music.energy - 0.06 * music.bass - 0.08 * spectacle.tension + 0.10 * spectacle.release;
-  const orbitBreath = 1 + 0.10 * music.width + 0.035 * music.brightness;
-  const planeAlignment = clamp((0.72 + music.width * 0.48) * (1 - spectacle.tension * 0.52), 0.38, 1.28);
-  const glow = clamp(0.18 + 0.52 * music.energy + 0.30 * music.brightness);
-  return { music, cfg, spectacle, pressure, beat, orbitCompression, orbitBreath, planeAlignment, glow };
+  const energy = music.energyN ?? music.energy, bass = music.bassN ?? music.bass;
+  const bright = music.brightnessN ?? music.brightness, width = music.widthN ?? music.width;
+  const perc = music.percussivenessN ?? music.percussiveness, harmonic = music.harmonicityN ?? music.harmonicity;
+  const motion = music.spectral_motionN ?? music.spectral_motion, onset = music.onsetN ?? music.onset;
+  const pressure = clamp(0.44 * energy + 0.28 * bass + 0.28 * perc);
+  const beat = Math.max(eventPulse(plan.events.beats, t, 0.24), eventPulse(plan.events.onsets, t, 0.13) * 0.24);
+
+  // These are deliberately large enough to read from across the room, but all
+  // are driven by multi-second smoothed signals so bodies never twitch.
+  const orbitCompression = 1 - 0.20 * energy - 0.07 * bass - 0.07 * spectacle.tension + 0.10 * spectacle.release;
+  const orbitBreath = 0.96 + 0.16 * width + 0.08 * bright;
+  const planeAlignment = clamp((0.48 + 0.92 * width + 0.30 * (1 - harmonic)) * (1 - spectacle.tension * 0.42), 0.34, 1.55);
+  const glow = clamp(0.16 + 0.42 * energy + 0.26 * bright + 0.16 * motion);
+  const field = { energy, bass, bright, width, perc, harmonic, motion, onset, pan: music.panN ?? music.pan };
+  return { music, field, cfg, spectacle, pressure, beat, orbitCompression, orbitBreath, planeAlignment, glow };
 }
 
 function planetPosition(planet, index, t, ds) {
   const angle = planet.phase + planet.rate * ds.music.motionClock;
   const r = planet.orbit * ds.cfg.orbitScale * ds.orbitCompression * ds.orbitBreath;
-  const ecc = clamp(planet.eccentricity + ds.cfg.eccentricity * 0.35 + ds.music.brightness * 0.025, 0.015, 0.15);
-  let p = V(Math.cos(angle) * r * (1 + ecc), 0, Math.sin(angle) * r * (1 - ecc));
+  const ecc = clamp(planet.eccentricity + ds.cfg.eccentricity * 0.28 + ds.field.bright * 0.11 + ds.field.motion * 0.045, 0.015, 0.24);
+  const warp = ds.field.motion * (0.5 + index * 0.13);
+  let p = V(Math.cos(angle) * r * (1 + ecc), Math.sin(angle * 2 + planet.phase) * warp, Math.sin(angle) * r * (1 - ecc));
   const inc = planet.inclination * ds.cfg.inclinationScale * ds.planeAlignment;
-  p = rotate(p, inc, 0, ds.cfg.planeTilt * (0.72 + ds.music.width * 0.28));
+  p = rotate(p, inc, ds.field.pan * 0.08, ds.cfg.planeTilt * (0.55 + ds.field.width * 0.55));
   return p;
 }
 function orbitPoint(planet, index, a, ds) {
   const r = planet.orbit * ds.cfg.orbitScale * ds.orbitCompression * ds.orbitBreath;
-  const ecc = clamp(planet.eccentricity + ds.cfg.eccentricity * 0.35 + ds.music.brightness * 0.025, 0.015, 0.15);
-  let p = V(Math.cos(a) * r * (1 + ecc), 0, Math.sin(a) * r * (1 - ecc));
+  const ecc = clamp(planet.eccentricity + ds.cfg.eccentricity * 0.28 + ds.field.bright * 0.11 + ds.field.motion * 0.045, 0.015, 0.24);
+  const warp = ds.field.motion * (0.5 + index * 0.13);
+  let p = V(Math.cos(a) * r * (1 + ecc), Math.sin(a * 2 + planet.phase) * warp, Math.sin(a) * r * (1 - ecc));
   const inc = planet.inclination * ds.cfg.inclinationScale * ds.planeAlignment;
-  return rotate(p, inc, 0, ds.cfg.planeTilt * (0.72 + ds.music.width * 0.28));
+  return rotate(p, inc, ds.field.pan * 0.08, ds.cfg.planeTilt * (0.55 + ds.field.width * 0.55));
 }
 
 function cameraAt(t, ds, followPoint = null) {
@@ -268,34 +316,34 @@ function scaleRGB(a, scale) { return [clamp(a[0] * scale, 0, 255), clamp(a[1] * 
 const pale = [202, 215, 255], violet = [181, 166, 246], blue = [103, 137, 213], white = [241, 244, 255];
 const warm = [255, 166, 78], deepWarm = [205, 74, 48], cool = [144, 202, 255], cyan = [105, 220, 225];
 const planetPalette = [[92, 135, 215], [202, 119, 85], [139, 112, 205], [92, 177, 170], [188, 154, 91], [101, 151, 190]];
-function colorDrive(ds) { return clamp(0.05 + 0.60 * ds.music.brightness + 0.45 * ds.music.width + 0.45 * (1 - ds.music.bass)); }
+function colorDrive(ds) { return clamp(0.04 + 0.52 * ds.field.bright + 0.34 * ds.field.width + 0.28 * (1 - ds.field.bass) + 0.18 * ds.field.motion); }
 function starColor(ds) {
   const spectral = colorDrive(ds);
-  return mixRGB(mixRGB(deepWarm, warm, 0.60 + ds.music.energy * 0.30), cool, spectral);
+  return mixRGB(mixRGB(deepWarm, warm, 0.56 + ds.field.energy * 0.34), cool, spectral);
 }
 function orbitColor(ds, index) {
   const base = planetPalette[index % planetPalette.length];
   const spectral = colorDrive(ds);
   const luminous = mixRGB(base, spectral > 0.48 ? cyan : warm, 0.12 + spectral * 0.42);
-  return mixRGB(luminous, white, ds.music.energy * 0.12);
+  return mixRGB(luminous, white, ds.field.energy * 0.12);
 }
 
 function drawAmbient(ds) {
   const w = canvas.clientWidth, h = canvas.clientHeight;
-  const tint = mixRGB([10, 7, 14], [6, 15, 27], ds.music.brightness);
-  const activeTint = mixRGB(tint, scaleRGB(starColor(ds), 0.20), ds.music.energy * 0.38);
+  const tint = mixRGB([10, 7, 14], [6, 15, 27], ds.field.bright);
+  const activeTint = mixRGB(tint, scaleRGB(starColor(ds), 0.20), ds.field.energy * 0.38);
   const g = ctx.createRadialGradient(w * 0.50, h * 0.48, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-  g.addColorStop(0, rgba(activeTint, 0.48 + ds.music.energy * 0.10));
+  g.addColorStop(0, rgba(activeTint, 0.48 + ds.field.energy * 0.10));
   g.addColorStop(0.48, rgba([3, 4, 11], 0.91));
   g.addColorStop(1, 'rgb(1,1,5)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 }
 function drawStars(projector, ds) {
   ctx.save();
-  const starTint = mixRGB(pale, cool, ds.music.brightness * 0.4);
+  const starTint = mixRGB(pale, cool, ds.field.bright * 0.4);
   for (const s of stars) {
     const p = projector(s.p); if (!p || p.z > 190) continue;
-    const a = s.a * clamp(1 - p.z / 210, 0.08, 1) * (0.82 + ds.music.brightness * 0.24);
+    const a = s.a * clamp(1 - p.z / 210, 0.08, 1) * (0.82 + ds.field.bright * 0.24);
     ctx.fillStyle = rgba(starTint, a);
     const r = Math.max(0.35, s.r * p.scale * 0.075);
     ctx.fillRect(p.x, p.y, r, r);
@@ -311,14 +359,128 @@ function drawOrbit(planet, index, projector, ds) {
     if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
   }
   const color = orbitColor(ds, index);
-  const alpha = 0.10 + ds.music.energy * 0.19 + ds.music.brightness * 0.15 + ds.spectacle.anticipation * 0.07;
+  const alpha = 0.10 + ds.field.energy * 0.19 + ds.field.bright * 0.15 + ds.spectacle.anticipation * 0.07;
   ctx.save();
   ctx.strokeStyle = rgba(color, alpha);
-  ctx.lineWidth = 0.65 + ds.music.percussiveness * 0.48;
+  ctx.lineWidth = 0.65 + ds.field.perc * 0.48;
   ctx.shadowBlur = 4 + ds.glow * 9;
   ctx.shadowColor = rgba(color, 0.14 + ds.glow * 0.20);
   ctx.stroke(); ctx.restore();
 }
+function drawPlanetTrails(projector, t, ds) {
+  const strength = clamp(0.04 + 0.52 * ds.field.harmonic + 0.38 * ds.field.motion + 0.12 * ds.field.energy);
+  if (strength < 0.08) return;
+  const steps = Math.round(7 + 17 * ds.field.harmonic + 10 * ds.field.motion);
+  const dt = 0.16 + 0.08 * (1 - ds.field.energy);
+  for (let index = 0; index < system.planets.length; index++) {
+    const planet = system.planets[index];
+    const color = orbitColor(ds, index);
+    let prev = null;
+    for (let i = steps; i >= 0; i--) {
+      const pt = Math.max(0, t - i * dt);
+      const pds = dynamicState(pt);
+      const projected = projector(planetPosition(planet, index, pt, pds));
+      if (!projected) { prev = null; continue; }
+      if (prev) {
+        const f = 1 - i / Math.max(1, steps);
+        ctx.save();
+        ctx.strokeStyle = rgba(color, strength * 0.12 * f * f);
+        ctx.lineWidth = 0.45 + 0.85 * f;
+        ctx.shadowBlur = 3 + 8 * strength;
+        ctx.shadowColor = rgba(color, 0.16 * strength);
+        ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(projected.x, projected.y); ctx.stroke();
+        ctx.restore();
+      }
+      prev = projected;
+    }
+  }
+}
+
+function drawResonanceLinks(positions, projector, ds) {
+  const harmony = ds.field.harmonic;
+  if (harmony < 0.08 || positions.length < 2) return;
+  const color = mixRGB(cool, white, 0.22 + ds.field.bright * 0.34);
+  const links = [];
+  for (let i = 0; i < positions.length; i++) links.push([i, (i + 1) % positions.length]);
+  if (harmony > 0.55 && positions.length >= 4) { links.push([0, 2], [1, 3]); }
+  if (harmony > 0.78 && positions.length >= 5) links.push([0, 3], [1, 4]);
+  ctx.save();
+  ctx.lineWidth = 0.45 + harmony * 0.75;
+  ctx.shadowBlur = 6 + harmony * 9;
+  ctx.shadowColor = rgba(color, 0.10 + harmony * 0.18);
+  for (const [a, b] of links) {
+    const pa = projector(positions[a].world), pb = projector(positions[b].world);
+    if (!pa || !pb) continue;
+    const distanceFade = clamp(1 - Math.abs(pa.z - pb.z) / 80, 0.35, 1);
+    ctx.strokeStyle = rgba(color, (0.018 + harmony * 0.12) * distanceFade);
+    ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawDebrisBelt(projector, ds) {
+  if (!system.debris?.length) return;
+  const activity = clamp(0.05 + 0.58 * ds.field.perc + 0.54 * ds.field.motion + 0.18 * ds.field.energy);
+  const thickness = 0.4 + 3.8 * ds.field.motion + 2.2 * ds.field.width;
+  const color = mixRGB(mixRGB(violet, cool, ds.field.bright), white, ds.field.energy * 0.14);
+  ctx.save();
+  for (const d of system.debris) {
+    const a = d.phase + d.rate * ds.music.motionClock * (0.82 + ds.field.energy * 0.35);
+    const r = d.orbit * (0.97 + ds.field.width * 0.08);
+    let world = V(Math.cos(a) * r, Math.sin(a * 3 + d.phase) * thickness + d.inclination * r, Math.sin(a) * r);
+    world = rotate(world, d.inclination * (0.6 + ds.field.width), ds.field.pan * 0.05, ds.cfg.planeTilt * 0.35);
+    const p = projector(world); if (!p) continue;
+    const alpha = d.alpha * activity * 0.15 * clamp(1 - p.z / 210, 0.22, 1);
+    const size = Math.max(0.35, d.size * p.scale * 0.10);
+    ctx.fillStyle = rgba(color, alpha);
+    ctx.fillRect(p.x, p.y, size, size);
+    if (ds.field.motion > 0.48) {
+      const prevA = a - d.rate * (0.9 + ds.field.motion * 1.4);
+      let prevWorld = V(Math.cos(prevA) * r, Math.sin(prevA * 3 + d.phase) * thickness + d.inclination * r, Math.sin(prevA) * r);
+      prevWorld = rotate(prevWorld, d.inclination * (0.6 + ds.field.width), ds.field.pan * 0.05, ds.cfg.planeTilt * 0.35);
+      const pp = projector(prevWorld);
+      if (pp) {
+        ctx.strokeStyle = rgba(color, alpha * 0.58); ctx.lineWidth = 0.45;
+        ctx.beginPath(); ctx.moveTo(pp.x, pp.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function drawMagneticArcs(projector, ds, t) {
+  const strength = clamp(0.04 + 0.56 * ds.field.bright + 0.24 * ds.field.width + 0.20 * ds.field.harmonic);
+  if (strength < 0.10) return;
+  const count = 2 + Math.round(ds.field.bright * 4 + ds.field.harmonic * 2);
+  const color = mixRGB(starColor(ds), cool, 0.42 + ds.field.bright * 0.38);
+  for (let arc = 0; arc < count; arc++) {
+    const pts = [];
+    const phase = arc / count * Math.PI * 2 + t * (0.005 + arc * 0.0007);
+    const radius = system.starRadius * (2.8 + arc * 0.55 + ds.field.width * 1.4);
+    for (let i = 0; i <= 72; i++) {
+      const a = i / 72 * Math.PI * 2;
+      let wp = V(
+        Math.cos(a) * radius,
+        Math.sin(a * 2 + phase) * radius * (0.18 + ds.field.width * 0.18),
+        Math.sin(a) * radius * (0.56 + ds.field.bright * 0.16)
+      );
+      wp = rotate(wp, 0.28 + arc * 0.08, phase * 0.17, ds.cfg.planeTilt * 0.28);
+      pts.push(wp);
+    }
+    ctx.beginPath(); let started = false;
+    for (const wp of pts) {
+      const p = projector(wp); if (!p) { started = false; continue; }
+      if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+    }
+    ctx.save();
+    ctx.strokeStyle = rgba(color, strength * (0.026 + 0.018 * (1 - arc / count)));
+    ctx.lineWidth = 0.55 + ds.field.bright * 0.65;
+    ctx.shadowBlur = 6 + ds.field.bright * 12;
+    ctx.shadowColor = rgba(color, strength * 0.12);
+    ctx.stroke(); ctx.restore();
+  }
+}
+
 function drawRing(world, radius, tilt, projector, alpha, color = pale) {
   const pts = [];
   for (let i = 0; i <= 72; i++) {
@@ -334,7 +496,7 @@ function drawRing(world, radius, tilt, projector, alpha, color = pale) {
 }
 function drawMusicField(projector, ds) {
   const color = starColor(ds);
-  const energy = ds.music.energy, bright = ds.music.brightness, beat = ds.beat;
+  const energy = ds.field.energy, bright = ds.field.bright, beat = ds.beat;
   for (let layer = 0; layer < 3; layer++) {
     const r = system.starRadius * (2.15 + layer * 0.72 + energy * (0.35 + layer * 0.08));
     const pts = [];
@@ -363,18 +525,18 @@ function drawMusicField(projector, ds) {
 function drawStar(projector, ds) {
   const p = projector(V(0, 0, 0)); if (!p) return;
   const color = starColor(ds);
-  const bassSwell = 1 + ds.music.bass * 0.13;
-  const energySwell = 1 + ds.music.energy * 0.055;
+  const bassSwell = 1 + ds.field.bass * 0.045;
+  const energySwell = 1 + ds.field.energy * 0.075 + ds.field.bright * 0.035;
   const radius = system.starRadius * ds.cfg.starScale * bassSwell * energySwell * (1 + ds.beat * 0.018 + ds.spectacle.release * 0.10) * p.scale;
-  const corona = radius * (1.9 + ds.music.energy * 0.85 + ds.music.brightness * 0.48 + ds.spectacle.release * 0.55);
+  const corona = radius * (1.9 + ds.field.energy * 0.85 + ds.field.bright * 0.48 + ds.spectacle.release * 0.55);
   ctx.save();
   let g = ctx.createRadialGradient(p.x, p.y, radius * 0.16, p.x, p.y, corona);
-  g.addColorStop(0, rgba(color, 0.34 + ds.music.energy * 0.34 + ds.spectacle.release * 0.22));
-  g.addColorStop(0.18, rgba(mixRGB(color, white, ds.music.brightness * 0.45), 0.13 + ds.music.energy * 0.16));
-  g.addColorStop(0.54, rgba(color, 0.025 + ds.music.energy * 0.05));
+  g.addColorStop(0, rgba(color, 0.34 + ds.field.energy * 0.34 + ds.spectacle.release * 0.22));
+  g.addColorStop(0.18, rgba(mixRGB(color, white, ds.field.bright * 0.45), 0.13 + ds.field.energy * 0.16));
+  g.addColorStop(0.54, rgba(color, 0.025 + ds.field.energy * 0.05));
   g.addColorStop(1, rgba(color, 0));
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, corona, 0, Math.PI * 2); ctx.fill();
-  const coreHighlight = mixRGB(color, white, 0.42 + ds.music.brightness * 0.40);
+  const coreHighlight = mixRGB(color, white, 0.42 + ds.field.bright * 0.40);
   g = ctx.createRadialGradient(p.x - radius * 0.28, p.y - radius * 0.30, radius * 0.04, p.x, p.y, radius);
   g.addColorStop(0, rgba(coreHighlight, 1));
   g.addColorStop(0.25, rgba(color, 0.98));
@@ -386,12 +548,18 @@ function drawStar(projector, ds) {
 }
 function drawPlanetSprite(item, projector, ds) {
   const p = projector(item.world); if (!p) return;
-  const r = Math.max(1.5, item.planet.radius * p.scale * (1 + ds.music.bass * 0.025));
+  const r = Math.max(1.5, item.planet.radius * p.scale * (1 + ds.field.bass * 0.025));
   const base = planetPalette[item.index % planetPalette.length];
   const spectral = colorDrive(ds);
-  const reactive = mixRGB(base, spectral > 0.48 ? cool : warm, 0.08 + spectral * 0.34 + ds.music.energy * 0.08);
-  const highlight = mixRGB(reactive, white, 0.34 + ds.music.brightness * 0.34);
+  const reactive = mixRGB(base, spectral > 0.48 ? cool : warm, 0.08 + spectral * 0.34 + ds.field.energy * 0.08);
+  const highlight = mixRGB(reactive, white, 0.34 + ds.field.bright * 0.34);
   ctx.save();
+  const atmosphere = r * (1.22 + ds.field.bright * 0.38 + ds.field.width * 0.22 + ds.field.motion * 0.12);
+  const halo = ctx.createRadialGradient(p.x, p.y, r * 0.72, p.x, p.y, atmosphere);
+  halo.addColorStop(0, rgba(reactive, 0.045 + ds.field.energy * 0.07 + ds.field.bright * 0.10));
+  halo.addColorStop(0.55, rgba(reactive, 0.018 + ds.field.bright * 0.05 + ds.field.motion * 0.035));
+  halo.addColorStop(1, rgba(reactive, 0));
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(p.x, p.y, atmosphere, 0, Math.PI * 2); ctx.fill();
   const g = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.35, r * 0.05, p.x, p.y, r);
   g.addColorStop(0, rgba(highlight, 0.96));
   g.addColorStop(0.24, rgba(reactive, 0.94));
@@ -399,10 +567,42 @@ function drawPlanetSprite(item, projector, ds) {
   g.addColorStop(1, rgba([2, 3, 8], 1));
   ctx.fillStyle = g; ctx.shadowBlur = 5 + ds.glow * 13; ctx.shadowColor = rgba(reactive, 0.13 + ds.glow * 0.30);
   ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = rgba(highlight, 0.09 + ds.music.brightness * 0.16); ctx.lineWidth = 0.65; ctx.stroke();
+  ctx.strokeStyle = rgba(highlight, 0.09 + ds.field.bright * 0.16); ctx.lineWidth = 0.65; ctx.stroke();
   ctx.restore();
-  if (item.planet.ringed) drawRing(item.world, item.planet.radius * (2.0 + ds.music.width * 0.20), item.planet.inclination * 1.4 + 0.28, projector, ds.cfg.ringStrength * (0.45 + ds.music.brightness * 0.55), reactive);
+  const musicRing = clamp(0.04 + ds.field.harmonic * 0.30 + ds.field.bright * 0.22 + ds.field.width * 0.12);
+  if (item.planet.ringed || musicRing > 0.22) {
+    const ringAlpha = (item.planet.ringed ? 0.11 : 0.02) + musicRing * 0.34;
+    drawRing(item.world, item.planet.radius * (1.9 + ds.field.width * 0.46 + item.index * 0.03), item.planet.inclination * 1.4 + 0.28, projector, ringAlpha, reactive);
+  }
 }
+function drawRhythmWaves(projector, ds) {
+  const pulse = clamp(Math.max(ds.beat, ds.field.onset * 0.52) * (0.35 + ds.field.perc * 0.95));
+  if (pulse < 0.035 || !system.planets.length) return;
+  const outer = system.planets.at(-1).orbit * ds.cfg.orbitScale * ds.orbitCompression * ds.orbitBreath;
+  const progress = clamp(1 - ds.beat);
+  const color = mixRGB(starColor(ds), white, 0.34 + ds.field.bright * 0.30);
+  for (let layer = 0; layer < 2; layer++) {
+    const radius = outer * clamp(0.18 + progress * 0.86 - layer * 0.12, 0.12, 1.06);
+    const pts = [];
+    for (let i = 0; i <= 88; i++) {
+      const a = i / 88 * Math.PI * 2;
+      let wp = V(Math.cos(a) * radius, Math.sin(a * 2) * ds.field.motion * 0.8, Math.sin(a) * radius);
+      wp = rotate(wp, 0.06 + ds.field.width * 0.10, ds.field.pan * 0.04, ds.cfg.planeTilt * 0.4);
+      pts.push(wp);
+    }
+    ctx.beginPath(); let started = false;
+    for (const wp of pts) {
+      const p = projector(wp); if (!p) { started = false; continue; }
+      if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+    }
+    ctx.save();
+    ctx.strokeStyle = rgba(color, pulse * (0.16 - layer * 0.045));
+    ctx.lineWidth = 0.75 + pulse * 0.85;
+    ctx.shadowBlur = 5 + pulse * 10; ctx.shadowColor = rgba(color, pulse * 0.16);
+    ctx.stroke(); ctx.restore();
+  }
+}
+
 function drawSpectacle(projector, ds) {
   if (!ds.spectacle.event || ds.spectacle.release < 0.03) return;
   const release = ds.spectacle.release;
@@ -431,8 +631,13 @@ function render(t) {
   const followPoint = positions.at(-1)?.world || V(0, 0, 0);
   const cam = cameraAt(t, ds, followPoint), projector = makeProjector(cam);
   drawAmbient(ds); drawStars(projector, ds);
+  drawDebrisBelt(projector, ds);
+  drawPlanetTrails(projector, t, ds);
   for (const item of positions) drawOrbit(item.planet, item.index, projector, ds);
+  drawResonanceLinks(positions, projector, ds);
+  drawMagneticArcs(projector, ds, t);
   drawMusicField(projector, ds);
+  drawRhythmWaves(projector, ds);
   drawSpectacle(projector, ds);
   const sprites = positions.map(item => ({ ...item, kind: 'planet', p: projector(item.world) })).filter(item => item.p);
   const starProjection = projector(V(0, 0, 0));
@@ -452,10 +657,17 @@ function render(t) {
     visible_bodies: system.planets.length + 1,
     planet_1_position: positions[0] ? [positions[0].world.x, positions[0].world.y, positions[0].world.z].map(v => +v.toFixed(3)) : null,
     pressure: +ds.pressure.toFixed(3),
-    energy: +ds.music.energy.toFixed(3),
-    bass: +ds.music.bass.toFixed(3),
-    brightness: +ds.music.brightness.toFixed(3),
-    stereo_width: +ds.music.width.toFixed(3),
+    energy_raw: +ds.music.energy.toFixed(3),
+    bass_raw: +ds.music.bass.toFixed(3),
+    brightness_raw: +ds.music.brightness.toFixed(3),
+    stereo_width_raw: +ds.music.width.toFixed(3),
+    energy: +ds.field.energy.toFixed(3),
+    bass: +ds.field.bass.toFixed(3),
+    brightness: +ds.field.bright.toFixed(3),
+    stereo_width: +ds.field.width.toFixed(3),
+    percussiveness: +ds.field.perc.toFixed(3),
+    harmonicity: +ds.field.harmonic.toFixed(3),
+    spectral_motion: +ds.field.motion.toFixed(3),
     color_drive: +colorDrive(ds).toFixed(3),
     orbit_scale: +(ds.cfg.orbitScale * ds.orbitCompression * ds.orbitBreath).toFixed(3),
     plane_tilt: +ds.cfg.planeTilt.toFixed(3),
