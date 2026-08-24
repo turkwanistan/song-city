@@ -1,0 +1,147 @@
+{
+  "bar_count": 6,
+  "beat_count": 24,
+  "bpm": 120.0,
+  "brightest_region": {
+    "centroid_hz": 1699.998261,
+    "time": 0.0
+  },
+  "duration_seconds": 12.0,
+  "files": {
+    "frames.npz": {
+      "bytes": 257584,
+      "sha256": "fd20d2f011976740f8eb0ac58061de2fe738401bbbc544b94f23179830490186"
+    },
+    "telemetry.json": {
+      "bytes": 13274,
+      "sha256": "ba3995a1c0389a885cb5657a42c0ce753918efe5d2def194d90b0cc8af84c482"
+    }
+  },
+  "largest_transition": {
+    "novelty": 0.004611,
+    "time": 10.00644
+  },
+  "npz_shapes": {
+    "bands": [
+      600,
+      6
+    ],
+    "bandwidth_hz": [
+      600
+    ],
+    "centroid_hz": [
+      600
+    ],
+    "chroma": [
+      600,
+      12
+    ],
+    "chroma_change": [
+      600
+    ],
+    "db_rms": [
+      600
+    ],
+    "energy_norm": [
+      600
+    ],
+    "energy_slope": [
+      600
+    ],
+    "flatness": [
+      600
+    ],
+    "harmonic_energy": [
+      600
+    ],
+    "harmonic_ratio": [
+      600
+    ],
+    "left_rms": [
+      600
+    ],
+    "mel": [
+      600,
+      64
+    ],
+    "mid_energy": [
+      600
+    ],
+    "onset_event": [
+      600
+    ],
+    "onset_strength": [
+      600
+    ],
+    "pan": [
+      600
+    ],
+    "peak": [
+      600
+    ],
+    "percussive_energy": [
+      600
+    ],
+    "percussive_ratio": [
+      600
+    ],
+    "right_rms": [
+      600
+    ],
+    "rms": [
+      600
+    ],
+    "rolloff_hz": [
+      600
+    ],
+    "side_energy": [
+      600
+    ],
+    "spectral_flux": [
+      600
+    ],
+    "stereo_width": [
+      600
+    ],
+    "timestamps": [
+      600
+    ]
+  },
+  "onset_count": 23,
+  "payload_size_bytes": 270858,
+  "quietest_region": {
+    "time": 0.02,
+    "value": 0.0
+  },
+  "real_time_factor": 0.208444,
+  "runtime_seconds": 2.501332,
+  "schema_version": "0.1",
+  "section_count": 1,
+  "section_pattern": "A",
+  "source_sha256": "20fe734224b3a91a36240c3cb2f81f7bc9a0c88d7eb8368997f3332e402600ff",
+  "strongest_bass": {
+    "time": 0.46,
+    "value": 0.029114
+  },
+  "strongest_region": {
+    "time": 0.0,
+    "value": 1.0
+  },
+  "variation": {
+    "bass_std": 0.005609,
+    "brightness_std": 397.817397,
+    "chroma_change_mean": 0.083949,
+    "energy_std": 0.320731,
+    "spectral_flux_mean": 0.01312,
+    "stereo_width_std": 0.0
+  },
+  "warnings": [
+    "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
+    "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+    "Beat This unavailable: optional checkpoint benchmark not run"
+  ],
+  "widest_stereo": {
+    "time": 0.0,
+    "value": 0.0
+  }
+}

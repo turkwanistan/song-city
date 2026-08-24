@@ -1,18 +1,22 @@
 # STATUS
 
-- current stage: 7 unified CLI/output — PASS
-- accepted commits: `a800a46` stage 1; `166ebcd` stage 2; `59239e0` stage 3; `f8aae57` stage 4; `990c577` stage 5; `c3496f5` stage 6; stage 7 pending commit
-- schema: `0.1` FROZEN; semantics documented in `TELEMETRY_SCHEMA.md`
-- capabilities: Python 3.12.8; pytest 8.3.4; FFmpeg/ffprobe unavailable; scientific MIR stack unavailable in sandbox
-- dependency note: requested librosa 1.0.0 is absent from the approved registry; pinned target is librosa 0.11.0. Mediated cache currently provides CPython 3.10 binary wheels for numpy/scipy, incompatible with sandbox Python 3.12, so MVP uses deterministic stdlib fallback while optional MIR pins remain stable.
-- passing gates: capability/preflight; deterministic fixtures+hashes; schema freeze; WAV ingestion/resampling/hash; dense DSP; beats + inferred bars; recurring abstract sections; authoritative end-to-end pipeline; `telemetry.json`; deterministic NumPy-compatible `frames.npz`; `report.json`; analyze/inspect CLI; centralized output validation
-- output evidence: schema/source/config/backend metadata recorded; NPZ contains all frozen arrays with matching frame count/shapes; duplicate runs produce byte-identical `telemetry.json` and `frames.npz`; report records deterministic payload hashes plus observational runtime/size; inspect prints compact statistics and ASCII signal summaries
-- structure evidence: A-B-A-B fixture yields exactly `A-B-A-B`; boundaries ~4.046/~8.046/~12.046 s; repeat similarity >0.98
-- timing evidence: 120 BPM click within 118–122 BPM; median interval within 25 ms; mean beat-grid error <30 ms; accented bars align within 60 ms; silence has no invented tempo
-- known failures: FFmpeg/ffprobe absent, so MP3/WAV equivalence and EBU R128 LUFS/LRA are skipped; optional librosa/Beat This unavailable; bars are explicitly inferred; fallback HPSS is deterministic median-Wiener approximation
-- frozen decisions: Python 3.12; schema 0.1; 22,050 Hz; 441-hop; 1024 FFT; 64 mel; six bands; 5/95 robust scaling; inferred 4/4; minimum two bars/section; repeat cosine-distance threshold 0.18; report runtime is not part of byte-determinism claim
-- canonical commands: `python -m songcity_telemetry analyze <audio>`; `python -m songcity_telemetry inspect <output-dir>`; `python -m pytest -q`
-- latest tests: pipeline focused 3 PASS / 1 codec SKIP; full `project_check test` PASS (21 passed, 1 skipped; 43.73 s)
-- latest artifacts: `artifacts/fixture_manifest.json`
-- benchmark: none yet
-- exact next step: run acceptance/benchmark as retained managed experiments across representative/full synthetic fixtures, produce golden summaries and creative-usefulness evidence, then final preflight/check/diff/status/commit
+- current stage: 8 acceptance/benchmark — PASS; MVP STOP gate reached
+- accepted implementation commit: `4d32191` (acceptance artifacts were generated against full `4d32191b74126261e0951fa2c9d124eb4faa53ae`)
+- schema: `0.1` FROZEN; semantics and normalization documented in `TELEMETRY_SCHEMA.md`
+- capabilities: Python 3.12.8; pytest 8.3.4; FFmpeg/ffprobe unavailable; optional scientific/ML MIR stack unavailable at runtime
+- dependency note: requested `librosa==1.0.0` is absent from the approved registry; target pin is `librosa==0.11.0`. Mediated cache supplied CPython 3.10 binary wheels for numpy/scipy, incompatible with sandbox Python 3.12, so the accepted MVP uses the deterministic stdlib MIR backend. No unsafe workaround was used.
+- passing gates: A DSP; B timing; C structure; D engineering; E creative usefulness — all PASS in `artifacts/acceptance/acceptance.json`
+- capabilities delivered: deterministic WAV decode/resample/hash; ~50 Hz dense frames; RMS/dB/peak/normalized energy/slope; six bands; 64-bin log-mel; centroid/bandwidth/rolloff/flatness/flux; onset strength/events; chroma/change; deterministic median-Wiener HPSS approximation; stereo L/R/pan/mid-side/width; BPM/beats/local beat features; inferred 4/4 bars; abstract recurring sections; centralized validation; authoritative analyze/inspect CLI
+- output contract: per song `telemetry.json`, deterministic NumPy-compatible `frames.npz`, `report.json`; source hash/config/schema/backend recorded; JSON/NPZ frame counts and frozen invariants validated
+- DSP evidence: 60 Hz bass share `0.999984`; 8 kHz air share `0.999936`; centroid gap `7940.082 Hz`; steady 60 Hz visualization energy std `0.0`; gradual buildup energy std `0.316307`; stereo fixture widest width `0.501135`
+- timing evidence: click fixture `120.0 BPM`, 20 beats / 5 bars; steady sine has no tempo; accented 4/4 timing tests PASS
+- structure evidence: A-B-A-B fixture exactly `A-B-A-B`; boundaries `~4.046/~8.046/~12.046 s`; max boundary error `0.04644 s`; repeated-section similarity minimum `0.999905`; hard-transition novelty `0.826888`
+- determinism: duplicate-run `telemetry.json` byte-identical PASS; `frames.npz` byte-identical PASS
+- benchmark: 11 fixtures; summed runtime `17.720576 s`; mean real-time factor `0.225423`; max RTF `0.247919`; max RSS `62796 KB`; total retained payload `1789501 B`; largest payload `359529 B`; full acceptance wall time `20.153192 s`
+- latest tests: `project_check test` PASS; final `python -m pytest -q -ra` PASS with 22 passed / 1 skipped (codec test skipped because ffmpeg/ffprobe unavailable)
+- latest end-to-end artifact check: `python -m songcity_telemetry inspect artifacts/acceptance/outputs/abab` PASS; reports schema 0.1, 800 frames, 120 BPM, 32 beats, 8 bars, 4 sections, `A-B-A-B`
+- retained artifacts: `artifacts/fixture_manifest.json`; `artifacts/acceptance/acceptance.json`; `artifacts/acceptance/golden_summaries.json`; 11 complete per-fixture output directories
+- known limitations: FFmpeg/ffprobe absent, so MP3/WAV equivalence and EBU R128 LUFS/LRA are unavailable; bars are inferred rather than measured downbeats; librosa and Beat This were not runnable/benchmarked; HPSS is a deterministic median-Wiener approximation; no real user audio existed in this new project for acceptance
+- frozen decisions: Python 3.12; schema 0.1; 22,050 Hz; 441-hop; 1024 FFT; 64 mel; six documented bands; 5/95 robust scaling with near-constant-span suppression; inferred 4/4; minimum two bars/section; repeat cosine-distance threshold 0.18; runtime is observational and excluded from byte-determinism claims
+- canonical commands: `python -m songcity_telemetry analyze <audio>`; `python -m songcity_telemetry inspect <output-dir>`; `python -m pytest -q`; acceptance runner `PYTHONPATH=. python tools/run_acceptance.py`
+- exact next step: stop telemetry feature work and use the accepted evidence for human Song City visualization-design review; do not begin rendering/gameplay in this MVP

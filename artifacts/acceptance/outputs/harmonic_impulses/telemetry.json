@@ -1,0 +1,391 @@
+{
+  "analysis": {
+    "backends": {
+      "bars": "inferred-4-beat-groups",
+      "beat_this_available": false,
+      "beats": "deterministic-onset-autocorrelation",
+      "decode": "stdlib-wave",
+      "frame_dsp": "stdlib-deterministic-fft",
+      "hpss": "median-wiener-fallback",
+      "librosa_available": false,
+      "loudness": "unavailable",
+      "structure": "bar-novelty-recurrence"
+    },
+    "config": {
+      "beats_per_bar": 4,
+      "fft_size": 1024,
+      "hop_length": 441,
+      "mel_bins": 64,
+      "normalization": {
+        "clamp": [
+          0.0,
+          1.0
+        ],
+        "constant_series_value": 0.0,
+        "degenerate_relative_span": 0.1,
+        "lower_percentile": 5.0,
+        "method": "robust_percentile",
+        "upper_percentile": 95.0
+      },
+      "onset_refractory_seconds": 0.18,
+      "rolloff_fraction": 0.85,
+      "sample_rate": 22050,
+      "schema_version": "0.1",
+      "sectioning": {
+        "boundary_mad_multiplier": 1.5,
+        "minimum_bars": 2,
+        "repeat_cosine_distance": 0.18
+      },
+      "tempo_max_bpm": 200.0,
+      "tempo_min_bpm": 60.0,
+      "timeline_hz": 50.0
+    }
+  },
+  "bars": [
+    {
+      "average_energy": 0.0,
+      "bass": 0.779072,
+      "beat_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "brightness": 0.024522,
+      "dominant_chroma": 9,
+      "end": 2.04644,
+      "energy_trend": 0.0,
+      "index": 0,
+      "inferred": true,
+      "loudness_db_rms": -10.335371,
+      "meter": 4,
+      "mid": 0.003154,
+      "novelty": 0.0,
+      "onset_density_hz": 2.0,
+      "peak_energy": 0.0,
+      "percussiveness": 0.006689,
+      "start": 0.04644,
+      "stereo_width": 0.0,
+      "treble": 3e-06
+    },
+    {
+      "average_energy": 0.0,
+      "bass": 0.779072,
+      "beat_indices": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "brightness": 0.024522,
+      "dominant_chroma": 9,
+      "end": 4.04644,
+      "energy_trend": 0.0,
+      "index": 1,
+      "inferred": true,
+      "loudness_db_rms": -10.335371,
+      "meter": 4,
+      "mid": 0.003154,
+      "novelty": 0.0,
+      "onset_density_hz": 2.0,
+      "peak_energy": 0.0,
+      "percussiveness": 0.006689,
+      "start": 2.04644,
+      "stereo_width": 0.0,
+      "treble": 3e-06
+    },
+    {
+      "average_energy": 0.0,
+      "bass": 0.779016,
+      "beat_indices": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "brightness": 0.024456,
+      "dominant_chroma": 9,
+      "end": 6.0,
+      "energy_trend": 0.0,
+      "index": 2,
+      "inferred": true,
+      "loudness_db_rms": -10.338987,
+      "meter": 4,
+      "mid": 0.002645,
+      "novelty": 8e-06,
+      "onset_density_hz": 2.047544,
+      "peak_energy": 0.0,
+      "percussiveness": 0.00961,
+      "start": 4.04644,
+      "stereo_width": 0.0,
+      "treble": 2e-06
+    }
+  ],
+  "beats": [
+    {
+      "bass": 0.781612,
+      "brightness": 0.024283,
+      "dominant_chroma": 9,
+      "energy": 0.0,
+      "index": 0,
+      "interval": 0.5,
+      "percussive": 0.003532,
+      "strength": 0.0,
+      "time": 0.04644
+    },
+    {
+      "bass": 0.781612,
+      "brightness": 0.024283,
+      "dominant_chroma": 9,
+      "energy": 0.0,
+      "index": 1,
+      "interval": 0.5,
+      "percussive": 0.003549,
+      "strength": 1.0,
+      "time": 0.54644
+    },
+    {
+      "bass": 0.781612,
+      "brightness": 0.024283,
+      "dominant_chroma": 9,
+      "energy": 0.0,
+      "index": 2,
+      "interval": 0.5,
+      "percussive": 0.003549,
+      "strength": 1.0,
+      "time": 1.04644
+    },
+    {
+      "bass": 0.781612,
+      "brightness": 0.024283,
+      "dominant_chroma": 9,
+      "energy": 0.0,
+      "index": 3,
+      "interval": 0.5,
+      "percussive": 0.003549,
+      "strength": 1.0,
+      "time": 1.54644
+    },
+    {
+      "bass": 0.781612,
+      "brightness": 0.024283,
+      "dominant_chroma": 9,
+      "energy": 0.0,
+      "index": 4,
+      "interval": 0.5,
+      "percussive": 0.003549,
+      "strength": 1.0,
+      "time": 2.04644
+    },
+    {
+      "bass": 0.781612,
+      "brightness": 0.024283,
+      "dominant_chroma": 9,
+      "energy": 0.0,
+      "index": 5,
+      "interval": 0.5,
+      "percussive": 0.003549,
+      "strength": 1.0,
+      "time": 2.54644
+    },
+    {
+      "bass": 0.781612,
+      "brightness": 0.024283,
+      "dominant_chroma": 9,
+      "energy": 0.0,
+      "index": 6,
+      "interval": 0.5,
+      "percussive": 0.003549,
+      "strength": 1.0,
+      "time": 3.04644
+    },
+    {
+      "bass": 0.781612,
+      "brightness": 0.024283,
+      "dominant_chroma": 9,
+      "energy": 0.0,
+      "index": 7,
+      "interval": 0.5,
+      "percussive": 0.003549,
+      "strength": 1.0,
+      "time": 3.54644
+    },
+    {
+      "bass": 0.781612,
+      "brightness": 0.024283,
+      "dominant_chroma": 9,
+      "energy": 0.0,
+      "index": 8,
+      "interval": 0.5,
+      "percussive": 0.003549,
+      "strength": 1.0,
+      "time": 4.04644
+    },
+    {
+      "bass": 0.781612,
+      "brightness": 0.024283,
+      "dominant_chroma": 9,
+      "energy": 0.0,
+      "index": 9,
+      "interval": 0.5,
+      "percussive": 0.003549,
+      "strength": 1.0,
+      "time": 4.54644
+    },
+    {
+      "bass": 0.781612,
+      "brightness": 0.024283,
+      "dominant_chroma": 9,
+      "energy": 0.0,
+      "index": 10,
+      "interval": 0.5,
+      "percussive": 0.003549,
+      "strength": 1.0,
+      "time": 5.04644
+    },
+    {
+      "bass": 0.781612,
+      "brightness": 0.024283,
+      "dominant_chroma": 9,
+      "energy": 0.0,
+      "index": 11,
+      "interval": 0.5,
+      "percussive": 0.003549,
+      "strength": 1.0,
+      "time": 5.54644
+    }
+  ],
+  "dense": {
+    "arrays": [
+      "timestamps",
+      "mel",
+      "chroma",
+      "rms",
+      "db_rms",
+      "peak",
+      "energy_norm",
+      "energy_slope",
+      "bands",
+      "centroid_hz",
+      "bandwidth_hz",
+      "rolloff_hz",
+      "flatness",
+      "spectral_flux",
+      "onset_strength",
+      "onset_event",
+      "chroma_change",
+      "harmonic_energy",
+      "percussive_energy",
+      "harmonic_ratio",
+      "percussive_ratio",
+      "left_rms",
+      "right_rms",
+      "pan",
+      "mid_energy",
+      "side_energy",
+      "stereo_width"
+    ],
+    "file": "frames.npz",
+    "frame_count": 300,
+    "timeline_hz": 50.0
+  },
+  "diagnostics": {
+    "dsp": [
+      "dense DSP backend: stdlib deterministic FFT/mel/chroma/median-HPSS"
+    ],
+    "rhythm": {
+      "bar_backend": "inferred-4-beat-groups",
+      "bars_inferred": true,
+      "tempo_backend": "deterministic-onset-autocorrelation",
+      "tempo_confidence": 0.954475
+    },
+    "structure": {
+      "backend": "bar-novelty-recurrence",
+      "boundary_bar_indices": [],
+      "boundary_threshold": 1.0,
+      "pattern": "A",
+      "repeat_cosine_distance": 0.18
+    },
+    "warnings": [
+      "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
+      "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+      "Beat This unavailable: optional checkpoint benchmark not run"
+    ]
+  },
+  "global": {
+    "bpm": 120.0,
+    "integrated_lufs": null,
+    "loudness_range_lu": null,
+    "mean_band_fraction": {
+      "air": 1e-06,
+      "bass": 0.779079,
+      "low_mid": 0.217942,
+      "mid": 0.002958,
+      "treble": 2e-06,
+      "upper_mid": 1.8e-05
+    },
+    "mean_centroid_hz": 270.093202,
+    "mean_db_rms": -10.336177,
+    "mean_rms": 0.304233832,
+    "mean_stereo_width": 0.0
+  },
+  "normalization": {
+    "global_rule": {
+      "clamp": [
+        0.0,
+        1.0
+      ],
+      "constant_series_value": 0.0,
+      "degenerate_relative_span": 0.1,
+      "lower_percentile": 5.0,
+      "method": "robust_percentile",
+      "upper_percentile": 95.0
+    },
+    "series": {
+      "energy_norm": {
+        "degenerate": true,
+        "degenerate_relative_span": 0.1,
+        "lower_percentile": 5.0,
+        "method": "robust_percentile",
+        "p05": 0.30040456737808574,
+        "p95": 0.308804155183327,
+        "relative_span": 0.027675354895687558,
+        "upper_percentile": 95.0
+      }
+    }
+  },
+  "schema_version": "0.1",
+  "sections": [
+    {
+      "bar_indices": [
+        0,
+        1,
+        2
+      ],
+      "character": {
+        "bass": 0.779053,
+        "brightness": 0.0245,
+        "dominant_chroma": 9,
+        "energy": 0.0,
+        "percussiveness": 0.007663,
+        "stereo_width": 0.0
+      },
+      "end": 6.0,
+      "index": 0,
+      "label": "A",
+      "novelty": 0.0,
+      "similarity_to_first_same_label": null,
+      "start": 0.0
+    }
+  ],
+  "source": {
+    "canonical_sample_rate": 22050,
+    "channels": 1,
+    "codec": "pcm_s16le",
+    "container": "wav",
+    "duration_seconds": 6.0,
+    "filename": "harmonic_impulses.wav",
+    "sha256": "f58696b480e22ab7acfc4a0435d2b80d008c2b3d0dd7f39f56f7c6a3a481431c",
+    "source_sample_rate": 22050
+  }
+}

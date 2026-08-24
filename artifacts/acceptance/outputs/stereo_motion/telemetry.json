@@ -1,0 +1,156 @@
+{
+  "analysis": {
+    "backends": {
+      "bars": "inferred-4-beat-groups",
+      "beat_this_available": false,
+      "beats": "deterministic-onset-autocorrelation",
+      "decode": "stdlib-wave",
+      "frame_dsp": "stdlib-deterministic-fft",
+      "hpss": "median-wiener-fallback",
+      "librosa_available": false,
+      "loudness": "unavailable",
+      "structure": "bar-novelty-recurrence"
+    },
+    "config": {
+      "beats_per_bar": 4,
+      "fft_size": 1024,
+      "hop_length": 441,
+      "mel_bins": 64,
+      "normalization": {
+        "clamp": [
+          0.0,
+          1.0
+        ],
+        "constant_series_value": 0.0,
+        "degenerate_relative_span": 0.1,
+        "lower_percentile": 5.0,
+        "method": "robust_percentile",
+        "upper_percentile": 95.0
+      },
+      "onset_refractory_seconds": 0.18,
+      "rolloff_fraction": 0.85,
+      "sample_rate": 22050,
+      "schema_version": "0.1",
+      "sectioning": {
+        "boundary_mad_multiplier": 1.5,
+        "minimum_bars": 2,
+        "repeat_cosine_distance": 0.18
+      },
+      "tempo_max_bpm": 200.0,
+      "tempo_min_bpm": 60.0,
+      "timeline_hz": 50.0
+    }
+  },
+  "bars": [],
+  "beats": [],
+  "dense": {
+    "arrays": [
+      "timestamps",
+      "mel",
+      "chroma",
+      "rms",
+      "db_rms",
+      "peak",
+      "energy_norm",
+      "energy_slope",
+      "bands",
+      "centroid_hz",
+      "bandwidth_hz",
+      "rolloff_hz",
+      "flatness",
+      "spectral_flux",
+      "onset_strength",
+      "onset_event",
+      "chroma_change",
+      "harmonic_energy",
+      "percussive_energy",
+      "harmonic_ratio",
+      "percussive_ratio",
+      "left_rms",
+      "right_rms",
+      "pan",
+      "mid_energy",
+      "side_energy",
+      "stereo_width"
+    ],
+    "file": "frames.npz",
+    "frame_count": 400,
+    "timeline_hz": 50.0
+  },
+  "diagnostics": {
+    "dsp": [
+      "dense DSP backend: stdlib deterministic FFT/mel/chroma/median-HPSS"
+    ],
+    "rhythm": {
+      "bar_backend": "inferred-4-beat-groups",
+      "bars_inferred": true,
+      "tempo_backend": "deterministic-onset-autocorrelation",
+      "tempo_confidence": 0.012092
+    },
+    "structure": {
+      "backend": "bar-novelty-recurrence",
+      "boundary_bar_indices": [],
+      "boundary_threshold": 1.0,
+      "pattern": ""
+    },
+    "warnings": [
+      "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
+      "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+      "Beat This unavailable: optional checkpoint benchmark not run"
+    ]
+  },
+  "global": {
+    "bpm": null,
+    "integrated_lufs": null,
+    "loudness_range_lu": null,
+    "mean_band_fraction": {
+      "air": 2e-06,
+      "bass": 0.000196,
+      "low_mid": 0.999725,
+      "mid": 6.9e-05,
+      "treble": 3e-06,
+      "upper_mid": 6e-06
+    },
+    "mean_centroid_hz": 330.067615,
+    "mean_db_rms": -11.663061,
+    "mean_rms": 0.27368193,
+    "mean_stereo_width": 0.322984
+  },
+  "normalization": {
+    "global_rule": {
+      "clamp": [
+        0.0,
+        1.0
+      ],
+      "constant_series_value": 0.0,
+      "degenerate_relative_span": 0.1,
+      "lower_percentile": 5.0,
+      "method": "robust_percentile",
+      "upper_percentile": 95.0
+    },
+    "series": {
+      "energy_norm": {
+        "degenerate": false,
+        "degenerate_relative_span": 0.1,
+        "lower_percentile": 5.0,
+        "method": "robust_percentile",
+        "p05": 0.19368597996034265,
+        "p95": 0.38961799390165897,
+        "relative_span": 0.7157256817842838,
+        "upper_percentile": 95.0
+      }
+    }
+  },
+  "schema_version": "0.1",
+  "sections": [],
+  "source": {
+    "canonical_sample_rate": 22050,
+    "channels": 2,
+    "codec": "pcm_s16le",
+    "container": "wav",
+    "duration_seconds": 8.0,
+    "filename": "stereo_motion.wav",
+    "sha256": "9d09564cf06518215e34b95748f57d58ef07b6d9c473d1b5ebb5a845e893a05c",
+    "source_sample_rate": 22050
+  }
+}

@@ -1,0 +1,638 @@
+{
+  "benchmark": {
+    "max_payload_bytes": 359529,
+    "max_real_time_factor": 0.247919,
+    "max_rss_kb": 62796,
+    "mean_real_time_factor": 0.225423,
+    "payload_bytes_sum": 1789501,
+    "runtime_seconds_sum": 17.720576,
+    "wall_seconds_full_acceptance": 20.153192
+  },
+  "commit": "4d32191b74126261e0951fa2c9d124eb4faa53ae",
+  "creative_evidence": {
+    "energy_shape_contrast": {
+      "buildup_energy_std": 0.316307,
+      "pass": true,
+      "steady_sine_energy_std": 0.0
+    },
+    "frequency_contrast": {
+      "centroid_gap_hz": 7940.082,
+      "pass": true,
+      "sine60_bass": 0.999984,
+      "sine8k_air": 0.999936
+    },
+    "rhythm_contrast": {
+      "click_bar_percussiveness": 0.0832,
+      "click_bpm": 120.0,
+      "pass": true,
+      "steady_sine_bpm": null
+    },
+    "stereo_contrast": {
+      "mono_sine_widest": 0.0,
+      "pass": true,
+      "stereo_motion_widest": 0.501135
+    },
+    "structural_contrast": {
+      "abab_max_boundary_error_s": 0.04644,
+      "abab_pattern": "A-B-A-B",
+      "abab_repeat_similarity_min": 0.999905,
+      "hard_transition_max_novelty": 0.826888,
+      "pass": true
+    }
+  },
+  "determinism": {
+    "frames_byte_identical": true,
+    "telemetry_byte_identical": true
+  },
+  "environment_limitations": [
+    "No user audio files existed in the new project before synthetic acceptance.",
+    "FFmpeg/ffprobe unavailable; MP3 equivalence and EBU R128 are not benchmarked.",
+    "librosa/Beat This unavailable in the Python 3.12 sandbox; deterministic fallback backend is accepted for this MVP."
+  ],
+  "fixture_count": 11,
+  "fixture_generator_version": 1,
+  "fixture_records": [
+    {
+      "channels": 1,
+      "name": "silence",
+      "sample_rate": 22050,
+      "sha256": "5ba66f0b9a8dd400b3037d65e5febd0620a46b9f03b9f913e00e02fca7830685",
+      "truth": {
+        "duration": 2.0,
+        "kind": "silence"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "sine_60hz",
+      "sample_rate": 22050,
+      "sha256": "03ebb23597d1658b7e9599387bba311e7e2440fc67327033a733fb916c88d55b",
+      "truth": {
+        "dominant_band": "bass",
+        "frequency_hz": 60.0,
+        "kind": "tone"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "sine_8khz",
+      "sample_rate": 22050,
+      "sha256": "1c0c9573d3ba326409c68ec6ca986953db36accea34775bbeae6f65eb8037fc7",
+      "truth": {
+        "dominant_band": "air",
+        "frequency_hz": 8000.0,
+        "kind": "tone"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "amplitude_ramp",
+      "sample_rate": 22050,
+      "sha256": "2dd37b60800726f2cccee2b12ef16ee5d40cef52956bfe0cb60c3f1aa9f2d7f0",
+      "truth": {
+        "duration": 4.0,
+        "energy_direction": "increasing",
+        "kind": "ramp"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "click_120",
+      "sample_rate": 22050,
+      "sha256": "392ae4a4730806f784561402732d337de46afcba2d05946c59e809329c20f56d",
+      "truth": {
+        "beat_period": 0.5,
+        "bpm": 120.0,
+        "kind": "click"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "accented_4_4",
+      "sample_rate": 22050,
+      "sha256": "20fe734224b3a91a36240c3cb2f81f7bc9a0c88d7eb8368997f3332e402600ff",
+      "truth": {
+        "beats_per_bar": 4,
+        "bpm": 120.0,
+        "downbeat_period": 2.0,
+        "kind": "meter"
+      }
+    },
+    {
+      "channels": 2,
+      "name": "stereo_motion",
+      "sample_rate": 22050,
+      "sha256": "9d09564cf06518215e34b95748f57d58ef07b6d9c473d1b5ebb5a845e893a05c",
+      "truth": {
+        "kind": "stereo",
+        "segments": {
+          "center": [
+            2,
+            4
+          ],
+          "left": [
+            0,
+            2
+          ],
+          "right": [
+            4,
+            6
+          ],
+          "widening": [
+            6,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "channels": 1,
+      "name": "harmonic_impulses",
+      "sample_rate": 22050,
+      "sha256": "f58696b480e22ab7acfc4a0435d2b80d008c2b3d0dd7f39f56f7c6a3a481431c",
+      "truth": {
+        "harmonic_hz": [
+          220,
+          440
+        ],
+        "impulse_bpm": 120.0,
+        "kind": "hpss"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "abab",
+      "sample_rate": 22050,
+      "sha256": "102f76e57fb5298fa1f5bb7f6cb300510ebe5d9c774cf0251551d37c0d3c113a",
+      "truth": {
+        "boundaries": [
+          4.0,
+          8.0,
+          12.0
+        ],
+        "bpm": 120.0,
+        "kind": "structure",
+        "pattern": "A-B-A-B"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "gradual_buildup",
+      "sample_rate": 22050,
+      "sha256": "f9dfb8b140a409f28259703d0591e2d01e75999de777c874828d25d6ecbaca01",
+      "truth": {
+        "duration": 8.0,
+        "energy_direction": "increasing",
+        "kind": "buildup"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "hard_transition",
+      "sample_rate": 22050,
+      "sha256": "daa57ad1dc771137b70e503a13bce232a1f58d5acce695a6000fca20b85c7202",
+      "truth": {
+        "boundary": 4.0,
+        "from": "bass",
+        "kind": "transition",
+        "to": "treble"
+      }
+    }
+  ],
+  "gates": {
+    "A_DSP": true,
+    "B_TIMING": true,
+    "C_STRUCTURE": true,
+    "D_ENGINEERING": true,
+    "E_CREATIVE_USEFULNESS": true
+  },
+  "golden_summaries": {
+    "abab": {
+      "bars": 8,
+      "beats": 32,
+      "bpm": 120.0,
+      "brightest_centroid_hz": 981.236313,
+      "duration_seconds": 16.0,
+      "energy_std": 0.0,
+      "frames_sha256": "64e0bbf6dc945d924a105e3c563b502bef98d546e20f3e01442b4e88eac85208",
+      "max_bar_novelty": 0.96595,
+      "mean_bands": {
+        "air": 2e-06,
+        "bass": 0.430435,
+        "low_mid": 0.066327,
+        "mid": 0.503117,
+        "treble": 8e-06,
+        "upper_mid": 0.000111
+      },
+      "mean_bar_percussiveness": 0.011102,
+      "mean_centroid_hz": 502.10548,
+      "mean_stereo_width": 0.0,
+      "onsets": 51,
+      "pattern": "A-B-A-B",
+      "payload_size_bytes": 359529,
+      "real_time_factor": 0.237181,
+      "repeat_similarities": [
+        1.0,
+        0.999905
+      ],
+      "runtime_seconds": 3.794894,
+      "section_starts": [
+        0.0,
+        4.04644,
+        8.04644,
+        12.04644
+      ],
+      "sections": 4,
+      "source_sha256": "102f76e57fb5298fa1f5bb7f6cb300510ebe5d9c774cf0251551d37c0d3c113a",
+      "telemetry_sha256": "55e2c8c11c06c851a627a8b7ad1e2360385d49ef6d2365628e06620a735b842b",
+      "warnings": [
+        "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
+        "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+        "Beat This unavailable: optional checkpoint benchmark not run"
+      ],
+      "widest_stereo": 0.0
+    },
+    "accented_4_4": {
+      "bars": 6,
+      "beats": 24,
+      "bpm": 120.0,
+      "brightest_centroid_hz": 1699.998261,
+      "duration_seconds": 12.0,
+      "energy_std": 0.320731,
+      "frames_sha256": "fd20d2f011976740f8eb0ac58061de2fe738401bbbc544b94f23179830490186",
+      "max_bar_novelty": 0.004611,
+      "mean_bands": {
+        "air": 2.4e-05,
+        "bass": 0.001471,
+        "low_mid": 0.001992,
+        "mid": 0.111572,
+        "treble": 0.000101,
+        "upper_mid": 0.001507
+      },
+      "mean_bar_percussiveness": 0.08529,
+      "mean_centroid_hz": 141.0895,
+      "mean_stereo_width": 0.0,
+      "onsets": 23,
+      "pattern": "A",
+      "payload_size_bytes": 270858,
+      "real_time_factor": 0.208444,
+      "repeat_similarities": [],
+      "runtime_seconds": 2.501332,
+      "section_starts": [
+        0.0
+      ],
+      "sections": 1,
+      "source_sha256": "20fe734224b3a91a36240c3cb2f81f7bc9a0c88d7eb8368997f3332e402600ff",
+      "telemetry_sha256": "ba3995a1c0389a885cb5657a42c0ce753918efe5d2def194d90b0cc8af84c482",
+      "warnings": [
+        "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
+        "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+        "Beat This unavailable: optional checkpoint benchmark not run"
+      ],
+      "widest_stereo": 0.0
+    },
+    "amplitude_ramp": {
+      "bars": 0,
+      "beats": 0,
+      "bpm": null,
+      "brightest_centroid_hz": 330.045568,
+      "duration_seconds": 4.0,
+      "energy_std": 0.318266,
+      "frames_sha256": "0319a0803924182afbd94880b8f70b86a8c8c5531a80bcde75026edc479b4689",
+      "max_bar_novelty": 0.0,
+      "mean_bands": {
+        "air": 0.0,
+        "bass": 0.000352,
+        "low_mid": 0.999602,
+        "mid": 4.5e-05,
+        "treble": 0.0,
+        "upper_mid": 0.0
+      },
+      "mean_bar_percussiveness": 0.0,
+      "mean_centroid_hz": 329.962648,
+      "mean_stereo_width": 0.0,
+      "onsets": 6,
+      "pattern": "",
+      "payload_size_bytes": 93141,
+      "real_time_factor": 0.226288,
+      "repeat_similarities": [],
+      "runtime_seconds": 0.905152,
+      "section_starts": [],
+      "sections": 0,
+      "source_sha256": "2dd37b60800726f2cccee2b12ef16ee5d40cef52956bfe0cb60c3f1aa9f2d7f0",
+      "telemetry_sha256": "e3bfccc804e88ca7e0edaa7f594b5ad958c6a05fac2725fe50a2ffd92db3dc45",
+      "warnings": [
+        "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
+        "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+        "Beat This unavailable: optional checkpoint benchmark not run"
+      ],
+      "widest_stereo": 0.0
+    },
+    "click_120": {
+      "bars": 5,
+      "beats": 20,
+      "bpm": 120.0,
+      "brightest_centroid_hz": 1100.112703,
+      "duration_seconds": 10.0,
+      "energy_std": 0.319854,
+      "frames_sha256": "7492278ab9a76fb17a08b2ba7ced6000d1da22e30e355f76b7865ad353f9591c",
+      "max_bar_novelty": 0.0,
+      "mean_bands": {
+        "air": 1.9e-05,
+        "bass": 0.001676,
+        "low_mid": 0.002299,
+        "mid": 0.11128,
+        "treble": 7.3e-05,
+        "upper_mid": 0.000653
+      },
+      "mean_bar_percussiveness": 0.0832,
+      "mean_centroid_hz": 124.350764,
+      "mean_stereo_width": 0.0,
+      "onsets": 19,
+      "pattern": "A",
+      "payload_size_bytes": 227257,
+      "real_time_factor": 0.203293,
+      "repeat_similarities": [],
+      "runtime_seconds": 2.032926,
+      "section_starts": [
+        0.0
+      ],
+      "sections": 1,
+      "source_sha256": "392ae4a4730806f784561402732d337de46afcba2d05946c59e809329c20f56d",
+      "telemetry_sha256": "4f2bb7c84ef9051b07461c6e6e0cc2b1be128210e27884d703d5c836c16f2c2e",
+      "warnings": [
+        "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
+        "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+        "Beat This unavailable: optional checkpoint benchmark not run"
+      ],
+      "widest_stereo": 0.0
+    },
+    "gradual_buildup": {
+      "bars": 4,
+      "beats": 16,
+      "bpm": 120.0,
+      "brightest_centroid_hz": 676.943256,
+      "duration_seconds": 8.0,
+      "energy_std": 0.316307,
+      "frames_sha256": "1328680d0a7b9be6117003ac8a4ce6be1c3056d6b27a4723821bf4d553918e27",
+      "max_bar_novelty": 0.02461,
+      "mean_bands": {
+        "air": 1e-06,
+        "bass": 0.947786,
+        "low_mid": 0.002227,
+        "mid": 0.049943,
+        "treble": 4e-06,
+        "upper_mid": 3.8e-05
+      },
+      "mean_bar_percussiveness": 0.007913,
+      "mean_centroid_hz": 293.198387,
+      "mean_stereo_width": 0.0,
+      "onsets": 17,
+      "pattern": "A",
+      "payload_size_bytes": 183991,
+      "real_time_factor": 0.236336,
+      "repeat_similarities": [],
+      "runtime_seconds": 1.890685,
+      "section_starts": [
+        0.0
+      ],
+      "sections": 1,
+      "source_sha256": "f9dfb8b140a409f28259703d0591e2d01e75999de777c874828d25d6ecbaca01",
+      "telemetry_sha256": "73ce9304d27825a406084db3de14d6ddc4c7950e2892add3edef49dc89d220b9",
+      "warnings": [
+        "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
+        "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+        "Beat This unavailable: optional checkpoint benchmark not run"
+      ],
+      "widest_stereo": 0.0
+    },
+    "hard_transition": {
+      "bars": 4,
+      "beats": 16,
+      "bpm": 120.0,
+      "brightest_centroid_hz": 4200.000002,
+      "duration_seconds": 8.0,
+      "energy_std": 0.0,
+      "frames_sha256": "77a94aade5399c4218246630e9cc5c06fe6fb218f46f02c4c05d0b14714a7e4a",
+      "max_bar_novelty": 0.826888,
+      "mean_bands": {
+        "air": 3e-06,
+        "bass": 0.496752,
+        "low_mid": 8.3e-05,
+        "mid": 0.003086,
+        "treble": 0.499998,
+        "upper_mid": 7.9e-05
+      },
+      "mean_bar_percussiveness": 0.004752,
+      "mean_centroid_hz": 2158.34283,
+      "mean_stereo_width": 0.0,
+      "onsets": 29,
+      "pattern": "A-B",
+      "payload_size_bytes": 184206,
+      "real_time_factor": 0.242085,
+      "repeat_similarities": [],
+      "runtime_seconds": 1.936681,
+      "section_starts": [
+        0.0,
+        4.04644
+      ],
+      "sections": 2,
+      "source_sha256": "daa57ad1dc771137b70e503a13bce232a1f58d5acce695a6000fca20b85c7202",
+      "telemetry_sha256": "0c23e2694c29565193be8de60c3cac6dc38ed3cacefbd42585d8f3949962c501",
+      "warnings": [
+        "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
+        "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+        "Beat This unavailable: optional checkpoint benchmark not run"
+      ],
+      "widest_stereo": 0.0
+    },
+    "harmonic_impulses": {
+      "bars": 3,
+      "beats": 12,
+      "bpm": 120.0,
+      "brightest_centroid_hz": 332.15697,
+      "duration_seconds": 6.0,
+      "energy_std": 0.0,
+      "frames_sha256": "4691f3db2e63bfa71e482917a0a787daf0125706a97882ed28d9ebf2bb6c1b01",
+      "max_bar_novelty": 8e-06,
+      "mean_bands": {
+        "air": 1e-06,
+        "bass": 0.779079,
+        "low_mid": 0.217942,
+        "mid": 0.002958,
+        "treble": 2e-06,
+        "upper_mid": 1.8e-05
+      },
+      "mean_bar_percussiveness": 0.007663,
+      "mean_centroid_hz": 270.093202,
+      "mean_stereo_width": 0.0,
+      "onsets": 12,
+      "pattern": "A",
+      "payload_size_bytes": 140178,
+      "real_time_factor": 0.229835,
+      "repeat_similarities": [],
+      "runtime_seconds": 1.37901,
+      "section_starts": [
+        0.0
+      ],
+      "sections": 1,
+      "source_sha256": "f58696b480e22ab7acfc4a0435d2b80d008c2b3d0dd7f39f56f7c6a3a481431c",
+      "telemetry_sha256": "23a984e621d5faa4afa7a2df239e219a952fe0a90dc215389ea406a84b4fdf2d",
+      "warnings": [
+        "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
+        "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+        "Beat This unavailable: optional checkpoint benchmark not run"
+      ],
+      "widest_stereo": 0.0
+    },
+    "silence": {
+      "bars": 0,
+      "beats": 0,
+      "bpm": null,
+      "brightest_centroid_hz": 0.0,
+      "duration_seconds": 2.0,
+      "energy_std": 0.0,
+      "frames_sha256": "5246098514d613701340c2903b06a782793ccf9b047adc5c4875dbdd7969d5e1",
+      "max_bar_novelty": 0.0,
+      "mean_bands": {
+        "air": 0.0,
+        "bass": 0.0,
+        "low_mid": 0.0,
+        "mid": 0.0,
+        "treble": 0.0,
+        "upper_mid": 0.0
+      },
+      "mean_bar_percussiveness": 0.0,
+      "mean_centroid_hz": 0.0,
+      "mean_stereo_width": 0.0,
+      "onsets": 0,
+      "pattern": "",
+      "payload_size_bytes": 50950,
+      "real_time_factor": 0.198423,
+      "repeat_similarities": [],
+      "runtime_seconds": 0.396845,
+      "section_starts": [],
+      "sections": 0,
+      "source_sha256": "5ba66f0b9a8dd400b3037d65e5febd0620a46b9f03b9f913e00e02fca7830685",
+      "telemetry_sha256": "b38a8887b6a47a64d1513d1bb127cf8c0dadad72932990b5db6e3061c482c444",
+      "warnings": [
+        "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
+        "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+        "Beat This unavailable: optional checkpoint benchmark not run"
+      ],
+      "widest_stereo": 0.0
+    },
+    "sine_60hz": {
+      "bars": 0,
+      "beats": 0,
+      "bpm": null,
+      "brightest_centroid_hz": 60.019007,
+      "duration_seconds": 2.0,
+      "energy_std": 0.0,
+      "frames_sha256": "fa6ec326edce3a9b8046fd85d21a4397760c68821f4a0f962ebe82ea1feda6f0",
+      "max_bar_novelty": 0.0,
+      "mean_bands": {
+        "air": 0.0,
+        "bass": 0.999984,
+        "low_mid": 1.4e-05,
+        "mid": 2e-06,
+        "treble": 0.0,
+        "upper_mid": 0.0
+      },
+      "mean_bar_percussiveness": 0.0,
+      "mean_centroid_hz": 59.965293,
+      "mean_stereo_width": 0.0,
+      "onsets": 10,
+      "pattern": "",
+      "payload_size_bytes": 51031,
+      "real_time_factor": 0.222367,
+      "repeat_similarities": [],
+      "runtime_seconds": 0.444733,
+      "section_starts": [],
+      "sections": 0,
+      "source_sha256": "03ebb23597d1658b7e9599387bba311e7e2440fc67327033a733fb916c88d55b",
+      "telemetry_sha256": "b8220643f1fb48a5a62d161045bf0576c238aa22869a5ac79276ed82ed16b9ac",
+      "warnings": [
+        "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
+        "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+        "Beat This unavailable: optional checkpoint benchmark not run"
+      ],
+      "widest_stereo": 0.0
+    },
+    "sine_8khz": {
+      "bars": 0,
+      "beats": 0,
+      "bpm": null,
+      "brightest_centroid_hz": 8004.723659,
+      "duration_seconds": 2.0,
+      "energy_std": 0.0,
+      "frames_sha256": "fd408ad58d684f71984141d48404ae6d3cfc1ef0848904d6d761cd6558ee0959",
+      "max_bar_novelty": 0.0,
+      "mean_bands": {
+        "air": 0.999936,
+        "bass": 0.0,
+        "low_mid": 0.0,
+        "mid": 1e-06,
+        "treble": 6e-05,
+        "upper_mid": 2e-06
+      },
+      "mean_bar_percussiveness": 0.0,
+      "mean_centroid_hz": 8000.047779,
+      "mean_stereo_width": 0.0,
+      "onsets": 1,
+      "pattern": "",
+      "payload_size_bytes": 51008,
+      "real_time_factor": 0.227486,
+      "repeat_similarities": [],
+      "runtime_seconds": 0.45497,
+      "section_starts": [],
+      "sections": 0,
+      "source_sha256": "1c0c9573d3ba326409c68ec6ca986953db36accea34775bbeae6f65eb8037fc7",
+      "telemetry_sha256": "4a21411f4675c1b95f9d7d0de2911dc51ae1a24d8cebc95dd1ce6e16e7c39998",
+      "warnings": [
+        "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
+        "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+        "Beat This unavailable: optional checkpoint benchmark not run"
+      ],
+      "widest_stereo": 0.0
+    },
+    "stereo_motion": {
+      "bars": 0,
+      "beats": 0,
+      "bpm": null,
+      "brightest_centroid_hz": 353.544706,
+      "duration_seconds": 8.0,
+      "energy_std": 0.429448,
+      "frames_sha256": "cad28bc969c573d40435b9898e615bac5c556fa57b3fad36d9ee3f3cd5e11dc7",
+      "max_bar_novelty": 0.0,
+      "mean_bands": {
+        "air": 2e-06,
+        "bass": 0.000196,
+        "low_mid": 0.999725,
+        "mid": 6.9e-05,
+        "treble": 3e-06,
+        "upper_mid": 6e-06
+      },
+      "mean_bar_percussiveness": 0.0,
+      "mean_centroid_hz": 330.067615,
+      "mean_stereo_width": 0.322984,
+      "onsets": 34,
+      "pattern": "",
+      "payload_size_bytes": 177352,
+      "real_time_factor": 0.247919,
+      "repeat_similarities": [],
+      "runtime_seconds": 1.983348,
+      "section_starts": [],
+      "sections": 0,
+      "source_sha256": "9d09564cf06518215e34b95748f57d58ef07b6d9c473d1b5ebb5a845e893a05c",
+      "telemetry_sha256": "d418b409a604d753fd199b491a0fdded125697a29cf5a91486432a52619421b4",
+      "warnings": [
+        "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
+        "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+        "Beat This unavailable: optional checkpoint benchmark not run"
+      ],
+      "widest_stereo": 0.501135
+    }
+  },
+  "schema_version": "0.1"
+}
