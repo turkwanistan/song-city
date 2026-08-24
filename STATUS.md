@@ -1,26 +1,28 @@
 # STATUS
 
-- current stage: backend capability refresh + acceptance — PASS; schema `0.1` remains frozen
-- accepted implementation commit: `c9cb6eb` (acceptance artifacts generated against full `c9cb6eb2bab43d9b1a90a593db849fd2e7097dab`)
-- schema: `0.1` FROZEN; feature semantics/normalization unchanged; nullable loudness fields are now populated by true FFmpeg EBU R128 when finite
+- current phase: telemetry backend accepted; visualization-design handoff prepared; schema `0.1` remains frozen
+- accepted implementation commit: `c9cb6eb` (full `c9cb6eb2bab43d9b1a90a593db849fd2e7097dab`); latest retained-evidence commit before handoff-doc updates: `8a31b83`
+- schema: `0.1` FROZEN; feature semantics/normalization unchanged; nullable loudness fields are populated by true FFmpeg EBU R128 when finite
 - capabilities: Python 3.12.8; pytest 8.3.4; FFmpeg/ffprobe 5.1.9 sandbox-visible; CPython 3.12 offline wheels available for numpy 2.2.6, scipy 1.15.3, soundfile 0.13.1, soxr 0.5.0.post1, librosa 0.11.0
-- production backends: stdlib WAV decode; FFmpeg canonical compressed decode/metadata; FFmpeg EBU R128 loudness; deterministic schema-0.1 frame DSP/median-Wiener HPSS; robust deterministic beat gate; inferred 4/4 bars; deterministic abstract structure
+- production backends: deterministic WAV decode; FFmpeg canonical compressed decode/metadata; FFmpeg EBU R128 loudness; deterministic schema-0.1 frame DSP/median-Wiener HPSS; robust deterministic beat gate; inferred 4/4 bars; deterministic abstract recurring structure
 - passing gates: A DSP; B timing; C structure; D engineering; E creative usefulness — all PASS in `artifacts/acceptance/acceptance.json`
-- FFmpeg evidence: MP3 end-to-end regression explicitly asserts decode backend `ffmpeg`; WAV/MP3 telemetry consistency test runs with FFmpeg present; true integrated LUFS/LRA are populated in telemetry/report/inspect output
-- loudness examples: accented 4/4 `-31.6 LUFS`, `1.4 LU` LRA; gradual buildup `-10.5 LUFS`, `7.7 LU` LRA; A-B-A-B `-11.8 LUFS`, `0.5 LU` LRA; RMS/dB RMS remain separate and are never labeled LUFS
+- FFmpeg evidence: MP3 end-to-end regression explicitly asserts decode backend `ffmpeg`; WAV/MP3 telemetry consistency runs with FFmpeg present; integrated LUFS/LRA are populated in telemetry/report/inspect output
+- loudness examples: accented 4/4 `-31.6 LUFS`, `1.4 LU` LRA; gradual buildup `-10.5 LUFS`, `7.7 LU` LRA; A-B-A-B `-11.8 LUFS`, `0.5 LU` LRA; RMS/dB RMS remain separate and never labeled LUFS
 - beat decision: robust production beat gating is unchanged; this prevents steady-tone false tempos observed with raw librosa beat tracking while preserving synthetic 120 BPM accuracy
-- librosa benchmark: retained at `artifacts/backend_benchmark/librosa.json`; librosa 0.11.0 arrays were byte-identical across duplicate benchmark runs
-- HPSS benchmark: librosa mixed transient separation `0.07175` vs fallback `0.06957`; tone harmonic mean `~1.0000` vs `0.9776`; improvement is real but too small to justify silently changing frozen schema-0.1 HPSS semantics
-- feature benchmark: accepted centroid is more accurate on ground-truth tones (60 Hz error `0.0055 Hz` vs librosa `2.36 Hz`; 8 kHz error `~0.000005 Hz` vs librosa `0.546 Hz`); both identify expected pitch class A, with existing chroma more concentrated on the expected class
-- runtime benchmark: representative 16 s A-B-A-B frame analysis median `3.646 s` fallback vs `0.347 s` librosa feature bundle (~10.5x faster directionally); not apples-to-apples because fallback also includes custom bands/stereo. Treat as evidence for a future performance/backend revision, not a schema-0.1 promotion
+- librosa benchmark: retained at `artifacts/backend_benchmark/librosa.json`; arrays were byte-identical across duplicate benchmark runs
+- HPSS benchmark: librosa mixed transient separation `0.07175` vs fallback `0.06957`; tone harmonic mean `~1.0000` vs `0.9776`; improvement is too small to justify silently changing frozen schema-0.1 HPSS semantics
+- feature benchmark: accepted centroid is more accurate on ground-truth tones (60 Hz error `0.0055 Hz` vs librosa `2.36 Hz`; 8 kHz error `~0.000005 Hz` vs librosa `0.546 Hz`); both identify the expected pitch class, with existing chroma more concentrated
+- runtime benchmark: representative 16 s A-B-A-B frame analysis median `3.646 s` fallback vs `0.347 s` librosa feature bundle (~10.5x faster directionally); not apples-to-apples because fallback also includes custom bands/stereo
 - DSP evidence: 60 Hz bass share `0.999984`; 8 kHz air share `0.999936`; centroid gap `7940.082 Hz`; steady-tone visualization energy std `0.0`; gradual buildup energy std `0.316307`; stereo widest width `0.501135`
 - timing evidence: click fixture `120.0 BPM`, 20 beats / 5 bars; steady sine has no tempo; accented 4/4 timing tests PASS
 - structure evidence: A-B-A-B exactly `A-B-A-B`; boundaries `~4.046/~8.046/~12.046 s`; max boundary error `0.04644 s`; repeated-section similarity minimum `0.999905`; hard-transition novelty `0.826888`
-- determinism: duplicate-run `telemetry.json` byte-identical PASS; `frames.npz` byte-identical PASS; librosa benchmark arrays also byte-identical in duplicate benchmark runs
+- determinism: duplicate-run `telemetry.json` byte-identical PASS; `frames.npz` byte-identical PASS; librosa benchmark arrays byte-identical in duplicate runs
 - current acceptance benchmark: 11 fixtures; summed runtime `18.969195 s`; mean RTF `0.249575`; max RTF `0.270534`; max RSS `62916 KB`; total retained payload `1789823 B`; largest payload `359559 B`; acceptance wall time `21.47266 s`
-- latest tests: full `project_check test` PASS after FFmpeg/loudness/librosa-benchmark implementation; focused loudness+pipeline tests 6/6 PASS
+- latest tests: full `project_check test` PASS after visualization-handoff/context-doc updates; focused loudness+pipeline tests 6/6 PASS
 - retained artifacts: `artifacts/fixture_manifest.json`; `artifacts/acceptance/acceptance.json`; `artifacts/acceptance/golden_summaries.json`; 11 complete per-fixture output directories; `artifacts/backend_benchmark/librosa.json`
-- known limitations: bars remain inferred rather than true downbeats; Beat This remains unavailable/unbenchmarked; production frame DSP/HPSS remains the deterministic frozen 0.1 backend rather than librosa; no real user audio existed in the project for acceptance
-- frozen decisions: schema 0.1; 22,050 Hz; 441-hop; 1024 FFT; 64 mel; six documented bands; 5/95 robust normalization with near-constant-span suppression; robust beat confidence gate; inferred 4/4; minimum two bars/section; repeat cosine-distance threshold 0.18
+- known limitations: bars remain inferred rather than true downbeats; Beat This remains unavailable/unbenchmarked; production frame DSP/HPSS remains deterministic schema `0.1` rather than librosa; no real user audio existed in the project for acceptance
+- frozen decisions: schema `0.1`; 22,050 Hz; 441-hop; 1024 FFT; 64 mel; six documented bands; 5/95 robust normalization with near-constant-span suppression; robust beat confidence gate; inferred 4/4; minimum two bars/section; repeat cosine-distance threshold 0.18
 - canonical commands: `python -m songcity_telemetry analyze <audio>`; `python -m songcity_telemetry inspect <output-dir>`; `python -m pytest -q`; acceptance `PYTHONPATH=. python tools/run_acceptance.py`; librosa benchmark `PYTHONPATH=. .venv/bin/python tools/benchmark_librosa.py`
-- exact next step: stop telemetry backend changes for schema 0.1 and use these accepted outputs for Song City visualization-design review; revisit librosa only as an explicit future performance/schema backend experiment
+- handoff docs: `START_HERE.md`; `VISUALIZATION_HANDOFF.md`; `AI_CONTEXT_PROTOCOL.md`; `TELEMETRY_SCHEMA.md`; `DESIGN.md`
+- memory/context policy: exact project state belongs in repository files; ChatGPT memory is only a convenience for durable high-level truths/preferences; repo/tests/artifacts override remembered chat details
+- exact next step: hand off to a visualization-design AI; it should read `START_HERE.md` then produce a coherent visualization concept/mapping system before any rendering implementation or telemetry-schema change
