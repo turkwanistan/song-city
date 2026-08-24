@@ -4,3 +4,5 @@ __pycache__/
 .venv/
 output/
 artifacts/tmp/
+private_audio/*
+!private_audio/README.md

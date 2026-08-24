@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#010106" />
+  <title>Gravitational Ballet</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main id="app">
+    <canvas id="world" aria-label="Gravitational Ballet universe"></canvas>
+    <div class="vignette"></div>
+    <header class="title-lockup"><span>GRAVITATIONAL</span><strong>BALLET</strong></header>
+    <div id="status" class="status">COMPILING UNIVERSE</div>
+    <nav class="controls" aria-label="Playback controls">
+      <select id="song" aria-label="Fixture"></select>
+      <button id="play" aria-label="Play or pause">▶</button>
+      <button id="mode" aria-label="Camera mode">DIRECTOR</button>
+      <input id="timeline" aria-label="Timeline" type="range" min="0" max="1000" value="0" />
+      <output id="time">0:00</output>
+    </nav>
+    <div id="sections" class="sections" aria-label="Song sections"></div>
+    <pre id="debug" class="debug hidden"></pre>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

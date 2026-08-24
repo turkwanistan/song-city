@@ -1,6 +1,6 @@
 # STATUS
 
-- current phase: telemetry backend accepted; visualization-design handoff prepared; schema `0.1` remains frozen
+- current phase: Gravitational Ballet fixture MVP implemented through deterministic scene compiler, projected-3D cinematic renderer, browser acceptance, and first autonomous beauty/refinement pass; schema `0.1` remains frozen
 - accepted implementation commit: `c9cb6eb` (full `c9cb6eb2bab43d9b1a90a593db849fd2e7097dab`); latest retained-evidence commit before handoff-doc updates: `8a31b83`
 - schema: `0.1` FROZEN; feature semantics/normalization unchanged; nullable loudness fields are populated by true FFmpeg EBU R128 when finite
 - capabilities: Python 3.12.8; pytest 8.3.4; FFmpeg/ffprobe 5.1.9 sandbox-visible; CPython 3.12 offline wheels available for numpy 2.2.6, scipy 1.15.3, soundfile 0.13.1, soxr 0.5.0.post1, librosa 0.11.0
@@ -18,11 +18,13 @@
 - structure evidence: A-B-A-B exactly `A-B-A-B`; boundaries `~4.046/~8.046/~12.046 s`; max boundary error `0.04644 s`; repeated-section similarity minimum `0.999905`; hard-transition novelty `0.826888`
 - determinism: duplicate-run `telemetry.json` byte-identical PASS; `frames.npz` byte-identical PASS; librosa benchmark arrays byte-identical in duplicate runs
 - current acceptance benchmark: 11 fixtures; summed runtime `18.969195 s`; mean RTF `0.249575`; max RTF `0.270534`; max RSS `62916 KB`; total retained payload `1789823 B`; largest payload `359559 B`; acceptance wall time `21.47266 s`
-- latest tests: full `project_check test` PASS after visualization-handoff/context-doc updates; focused loudness+pipeline tests 6/6 PASS
-- retained artifacts: `artifacts/fixture_manifest.json`; `artifacts/acceptance/acceptance.json`; `artifacts/acceptance/golden_summaries.json`; 11 complete per-fixture output directories; `artifacts/backend_benchmark/librosa.json`
+- latest tests: full `project_check test` PASS after Ballet implementation; `tests/test_ballet.py` 7/7 PASS; `tools/run_ballet_acceptance.py` 7/7 causality gates PASS; visualizer `npm run build` PASS (deterministic plan regeneration + JS syntax check)
+- retained artifacts: `artifacts/fixture_manifest.json`; `artifacts/acceptance/acceptance.json`; `artifacts/acceptance/golden_summaries.json`; 11 complete per-fixture output directories; `artifacts/backend_benchmark/librosa.json`; `artifacts/ballet_acceptance.json`; deterministic fixture scene plans under `visualizer/public/plans/`
 - known limitations: bars remain inferred rather than true downbeats; Beat This remains unavailable/unbenchmarked; production frame DSP/HPSS remains deterministic schema `0.1` rather than librosa; no real user audio existed in the project for acceptance
 - frozen decisions: schema `0.1`; 22,050 Hz; 441-hop; 1024 FFT; 64 mel; six documented bands; 5/95 robust normalization with near-constant-span suppression; robust beat confidence gate; inferred 4/4; minimum two bars/section; repeat cosine-distance threshold 0.18
 - canonical commands: `python -m songcity_telemetry analyze <audio>`; `python -m songcity_telemetry inspect <output-dir>`; `python -m pytest -q`; acceptance `PYTHONPATH=. python tools/run_acceptance.py`; librosa benchmark `PYTHONPATH=. .venv/bin/python tools/benchmark_librosa.py`
 - handoff docs: `START_HERE.md`; `VISUALIZATION_HANDOFF.md`; `AI_CONTEXT_PROTOCOL.md`; `TELEMETRY_SCHEMA.md`; `DESIGN.md`
 - memory/context policy: exact project state belongs in repository files; ChatGPT memory is only a convenience for durable high-level truths/preferences; repo/tests/artifacts override remembered chat details
-- exact next step: hand off to a visualization-design AI; it should read `START_HERE.md` then produce a coherent visualization concept/mapping system before any rendering implementation or telemetry-schema change
+- Gravitational Ballet renderer: dependency-free Canvas 2D projected-3D fallback consuming the renderer-independent scene-plan contract; the preferred Three.js packages were mediated-fetched but the sandbox npm cache mount did not expose the new entries to offline install, so network isolation was preserved instead of bypassed
+- browser acceptance: managed Playwright at 1440x900 loads deterministic fixture URLs without console errors; playback-to-end, timeline state, section UI, Director→Follow control, and screenshot matrix exercised
+- exact next step: real-song validation. Human places ~5 materially different legal/local tracks in `private_audio/` (see README); then analyze with the existing telemetry pipeline, compile Ballet plans, compare deterministic previews, tune only Ballet mappings first, and rerun synthetic acceptance

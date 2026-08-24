@@ -57,3 +57,14 @@ See `VISUALIZATION_HANDOFF.md` for the current design mission and `AI_CONTEXT_PR
 ## Deferred heavyweight models
 
 Demucs, transcription models, semantic structure classifiers, genre/emotion/lyrics systems, and external APIs remain deferred because they increase runtime, model/checkpoint coupling, nondeterminism, and validation burden without being necessary to prove Song City telemetry usefulness.
+
+
+## Gravitational Ballet implementation architecture
+
+The accepted visualization path is now:
+
+`telemetry.json + frames.npz -> deterministic Python Ballet compiler -> scene-plan.json -> browser renderer`
+
+The compiler owns visualization-only derivations such as motifs, gravitational pressure, anticipation, transition grammar, and camera cues. The browser remains DSP-free and does not read NPZ internals. Same source SHA-256 + Ballet version + explicit seed reconstructs the same scene plan and analytical visual state at any seek time.
+
+The approved implementation preferred Vite + TypeScript + vanilla Three.js. During implementation, mediated npm fetches succeeded but the isolated sandbox's read-only npm cache mount did not expose those newly fetched package entries to offline installation. The current renderer therefore uses dependency-free Canvas 2D with explicit 3D projection and analytical motion. This is a frontend-only deviation: the scene-plan contract is renderer-independent and can be reused by a future Three.js frontend without changing telemetry schema `0.1` or Ballet semantics.

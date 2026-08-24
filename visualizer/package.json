@@ -1,0 +1,11 @@
+{
+  "name": "gravitational-ballet-visualizer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "generate-plans": "cd .. && PYTHONPATH=. .venv/bin/python tools/prepare_ballet.py --fixtures",
+    "check": "node --check app.js",
+    "build": "npm run generate-plans && npm run check"
+  }
+}

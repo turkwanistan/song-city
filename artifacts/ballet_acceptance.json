@@ -1,0 +1,116 @@
+{
+  "ballet_plan_version": "0.1",
+  "checks": [
+    {
+      "evidence": {
+        "A_repeat_mutation": 0.0,
+        "A_signature": "2de5b1be04bbadb5db0ce4bf44af8bd4acaee672fa97409bbbb9a3fcad6fdde3",
+        "labels": [
+          "A",
+          "B",
+          "A",
+          "B"
+        ]
+      },
+      "name": "abab recurrence",
+      "status": "PASS"
+    },
+    {
+      "evidence": {
+        "first": {
+          "angular_velocity": 0.989017,
+          "articulation": 0.015666,
+          "bass": 0.963939,
+          "brightness": 0.02385,
+          "end": 2.0464,
+          "index": 0,
+          "novelty": 0.0,
+          "orbit_scale": 1.25548,
+          "pressure": 0.115214,
+          "spatial_spread": 0.914653,
+          "start": 0.0464,
+          "tension": 0.120827
+        },
+        "last": {
+          "angular_velocity": 1.658744,
+          "articulation": 0.005979,
+          "bass": 0.935594,
+          "brightness": 0.028435,
+          "end": 8.0,
+          "index": 3,
+          "novelty": 0.012864,
+          "orbit_scale": 0.955443,
+          "pressure": 0.650995,
+          "spatial_spread": 0.796781,
+          "start": 6.0464,
+          "tension": 0.429908
+        }
+      },
+      "name": "buildup tension",
+      "status": "PASS"
+    },
+    {
+      "evidence": {
+        "A_architecture": "monolith",
+        "A_bodies": 3,
+        "B_architecture": "balanced",
+        "B_bodies": 5,
+        "transition": {
+          "kind": "collapse-release",
+          "novelty": 0.826888,
+          "time": 4.0464,
+          "to_motif": "B"
+        }
+      },
+      "name": "hard structural transition",
+      "status": "PASS"
+    },
+    {
+      "evidence": {
+        "bars": 0,
+        "beats": 0,
+        "pan_max": 1.0,
+        "pan_min": -1.0,
+        "width_max": 0.501135
+      },
+      "name": "stereo dense-only",
+      "status": "PASS"
+    },
+    {
+      "evidence": {
+        "bodies": 1,
+        "density_budget": 0.12
+      },
+      "name": "silence restraint",
+      "status": "PASS"
+    },
+    {
+      "evidence": {
+        "high": {
+          "architecture": "filigree",
+          "body_count": 9,
+          "primary_radius": 1.2,
+          "ring_count": 7
+        },
+        "low": {
+          "architecture": "monolith",
+          "body_count": 2,
+          "primary_radius": 11.290125,
+          "ring_count": 2
+        }
+      },
+      "name": "bass-vs-air grayscale geometry",
+      "status": "PASS"
+    },
+    {
+      "evidence": {
+        "beat_events": 20,
+        "body_count": 3,
+        "motif_count": 1
+      },
+      "name": "rhythm coherent impulses",
+      "status": "PASS"
+    }
+  ],
+  "overall": "PASS"
+}
