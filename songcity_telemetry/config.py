@@ -31,6 +31,7 @@ DEFAULT_CONFIG = {
         "upper_percentile": 95.0,
         "clamp": [0.0, 1.0],
         "constant_series_value": 0.0,
+        "degenerate_relative_span": 0.10,
     },
     "sectioning": {
         "minimum_bars": 2,

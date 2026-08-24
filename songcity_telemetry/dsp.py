@@ -29,15 +29,32 @@ def percentile(values: Iterable[float], p: float) -> float:
     return xs[lo] * (1.0 - frac) + xs[hi] * frac
 
 
-def robust_normalize(values: Iterable[float], lower: float = 5.0, upper: float = 95.0) -> tuple[list[float], dict]:
+def robust_normalize(
+    values: Iterable[float],
+    lower: float = 5.0,
+    upper: float = 95.0,
+    degenerate_relative_span: float = 0.10,
+) -> tuple[list[float], dict]:
     xs = [float(x) for x in values]
     lo = percentile(xs, lower)
     hi = percentile(xs, upper)
-    if hi - lo <= EPS:
-        return [0.0 for _ in xs], {"p05": lo, "p95": hi, "degenerate": True}
-    scale = 1.0 / (hi - lo)
+    median = percentile(xs, 50.0)
+    span = hi - lo
+    reference = abs(median)
+    relative_span = span / max(EPS, reference) if reference > EPS else (0.0 if span <= EPS else float("inf"))
+    degenerate = span <= EPS or (reference > EPS and relative_span <= degenerate_relative_span)
+    meta = {
+        "p05": lo,
+        "p95": hi,
+        "relative_span": relative_span if math.isfinite(relative_span) else None,
+        "degenerate_relative_span": degenerate_relative_span,
+        "degenerate": degenerate,
+    }
+    if degenerate:
+        return [0.0 for _ in xs], meta
+    scale = 1.0 / span
     out = [max(0.0, min(1.0, (x - lo) * scale)) for x in xs]
-    return out, {"p05": lo, "p95": hi, "degenerate": False}
+    return out, meta
 
 
 @lru_cache(maxsize=8)
@@ -362,7 +379,13 @@ def analyze_frames(audio: AudioData, config: dict | None = None) -> tuple[dict, 
             side_energy.append(0.0)
             stereo_width.append(0.0)
 
-    energy_norm, energy_stats = robust_normalize(rms)
+    norm_cfg = cfg["normalization"]
+    energy_norm, energy_stats = robust_normalize(
+        rms,
+        float(norm_cfg["lower_percentile"]),
+        float(norm_cfg["upper_percentile"]),
+        float(norm_cfg["degenerate_relative_span"]),
+    )
     onset_strength = [max(0.0, spectral_flux[i] + 2.0 * max(0.0, energy_slope[i])) for i in range(frame_count)]
     onset_indices = _pick_onsets(onset_strength, timeline_hz, float(cfg["onset_refractory_seconds"]))
     onset_event = [0] * frame_count

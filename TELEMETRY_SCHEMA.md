@@ -6,7 +6,7 @@ Schema version `0.1` is frozen for the MVP. Dense frame arrays live in `frames.n
 
 - Canonical analysis rate: 22,050 Hz mono, while stereo-derived features are retained before downmix.
 - Canonical frame hop: 441 samples = 20 ms = ~50 Hz. Window: 1,024 samples.
-- Robust normalized series use the 5th percentile as 0 and 95th percentile as 1, clamped to `[0,1]`. Constant/degenerate series normalize to 0. Percentiles are deterministic linear interpolation over sorted finite values.
+- Robust normalized series use the 5th percentile as 0 and 95th percentile as 1, clamped to `[0,1]`. Constant/degenerate series normalize to 0. For positive-valued series, “degenerate” includes a 5th–95th percentile span no larger than 10% of the median; this prevents tiny analysis-window wobble in effectively steady signals from being exaggerated into full-range visual motion. Percentiles are deterministic linear interpolation over sorted finite values.
 - Spectral band values and chroma are per-frame proportions and therefore already bounded; they are not percentile-rescaled.
 - Raw values are retained when their units are meaningful.
 - RMS/dB RMS are not LUFS. LUFS fields are nullable and may only be populated by a real loudness backend such as FFmpeg EBU R128.

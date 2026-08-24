@@ -29,6 +29,8 @@ def test_frequency_bands_and_centroid(tmp_path: Path) -> None:
     high_bands = [_mean([row[i] for row in high["bands"]]) for i in range(6)]
     assert BAND_NAMES[low_bands.index(max(low_bands))] == "bass"
     assert low_bands[0] > 0.85
+    # Near-constant raw RMS must not be expanded into fake full-range city motion.
+    assert max(low["energy_norm"], default=0.0) == 0.0
     assert BAND_NAMES[high_bands.index(max(high_bands))] == "air"
     assert high_bands[-1] > 0.80
     assert 7800.0 < statistics.median(high["centroid_hz"]) < 8200.0
