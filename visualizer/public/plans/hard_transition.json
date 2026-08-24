@@ -442,7 +442,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 4.9e-05,
+        "anticipation": 5.1e-05,
         "bass": 1.0,
         "brightness": 0.0,
         "energy": 0.0,
@@ -457,7 +457,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.003445,
+        "anticipation": 0.003541,
         "bass": 1.0,
         "brightness": 0.0,
         "energy": 0.0,
@@ -472,7 +472,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.012179,
+        "anticipation": 0.01252,
         "bass": 0.999885,
         "brightness": 0.0,
         "energy": 0.0,
@@ -487,7 +487,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.026253,
+        "anticipation": 0.026986,
         "bass": 1.0,
         "brightness": 0.0,
         "energy": 0.0,
@@ -502,7 +502,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.045665,
+        "anticipation": 0.046941,
         "bass": 1.0,
         "brightness": 0.0,
         "energy": 0.0,
@@ -517,7 +517,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.070416,
+        "anticipation": 0.072384,
         "bass": 1.0,
         "brightness": 0.0,
         "energy": 0.0,
@@ -532,7 +532,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.100506,
+        "anticipation": 0.103315,
         "bass": 1.0,
         "brightness": 0.0,
         "energy": 0.0,
@@ -547,7 +547,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.135935,
+        "anticipation": 0.139734,
         "bass": 0.999885,
         "brightness": 0.0,
         "energy": 0.0,
@@ -562,7 +562,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.176703,
+        "anticipation": 0.181642,
         "bass": 1.0,
         "brightness": 0.0,
         "energy": 0.0,
@@ -577,7 +577,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.222809,
+        "anticipation": 0.229037,
         "bass": 1.0,
         "brightness": 0.0,
         "energy": 0.0,
@@ -592,7 +592,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.274255,
+        "anticipation": 0.281921,
         "bass": 1.0,
         "brightness": 0.0,
         "energy": 0.0,
@@ -607,7 +607,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.331039,
+        "anticipation": 0.340292,
         "bass": 1.0,
         "brightness": 0.0,
         "energy": 0.0,
@@ -622,7 +622,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.393163,
+        "anticipation": 0.404152,
         "bass": 0.999885,
         "brightness": 0.0,
         "energy": 0.0,
@@ -637,7 +637,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.460625,
+        "anticipation": 0.4735,
         "bass": 1.0,
         "brightness": 0.0,
         "energy": 0.0,
@@ -652,7 +652,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.533426,
+        "anticipation": 0.548336,
         "bass": 1.0,
         "brightness": 0.0,
         "energy": 0.0,
@@ -667,7 +667,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.611566,
+        "anticipation": 0.62866,
         "bass": 1.0,
         "brightness": 0.0,
         "energy": 0.0,
@@ -682,7 +682,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.695045,
+        "anticipation": 0.714472,
         "bass": 1.0,
         "brightness": 0.0,
         "energy": 0.0,
@@ -697,7 +697,7 @@
         "width": 0.0
       },
       {
-        "anticipation": 0.783863,
+        "anticipation": 0.805773,
         "bass": 0.0,
         "brightness": 0.699919,
         "energy": 0.0,
@@ -1517,7 +1517,9 @@
     "transitions": [
       {
         "kind": "collapse-release",
-        "novelty": 0.826888,
+        "novelty": 0.85,
+        "relative_rank": 1.0,
+        "source_novelty": 0.826888,
         "time": 4.0464,
         "to_motif": "B"
       }
@@ -1535,8 +1537,8 @@
     "spatiality": 0.0
   },
   "metadata": {
-    "ballet_plan_version": "0.1",
-    "deterministic_seed": "14557491354903113400",
+    "ballet_plan_version": "0.2",
+    "deterministic_seed": "8852348591388193876",
     "duration": 8.0,
     "seed": 0,
     "source_filename": "hard_transition.wav",
@@ -1547,7 +1549,7 @@
     "A": {
       "architecture": "monolith",
       "articulation": 0.004765,
-      "base_spread": 0.85238,
+      "base_spread": 0.80119,
       "bodies": [
         {
           "angular_rate": 0.0,
@@ -1557,43 +1559,32 @@
           "orbit_radius": 0.0,
           "phase": 0.0,
           "primary": true,
-          "radius": 9.970413,
-          "vertical_bias": -0.455022
+          "radius": 10.598404,
+          "vertical_bias": -0.227511
         },
         {
-          "angular_rate": -0.199318,
-          "eccentricity": 0.156383,
+          "angular_rate": -0.192492,
+          "eccentricity": 0.088566,
           "id": "a-1",
-          "inclination": -0.11959,
-          "orbit_radius": 17.637258,
-          "phase": 5.836313,
+          "inclination": 0.117814,
+          "orbit_radius": 16.748525,
+          "phase": 1.896743,
           "primary": false,
-          "radius": 3.379953,
+          "radius": 3.158323,
           "vertical_bias": 0.0
-        },
-        {
-          "angular_rate": -0.274318,
-          "eccentricity": 0.152448,
-          "id": "a-2",
-          "inclination": 0.28885,
-          "orbit_radius": 19.87887,
-          "phase": 1.024878,
-          "primary": false,
-          "radius": 1.664927,
-          "vertical_bias": 0.455022
         }
       ],
-      "fragility": 0.227511,
+      "fragility": 0.113756,
       "id": "A",
-      "massiveness": 0.891757,
-      "plane_tilt": -0.100359,
-      "precession": 0.029938,
+      "massiveness": 0.941549,
+      "plane_tilt": 0.20048,
+      "precession": 0.028959,
       "ring_count": 3
     },
     "B": {
-      "architecture": "balanced",
+      "architecture": "filigree",
       "articulation": 0.004738,
-      "base_spread": 0.92104,
+      "base_spread": 1.06052,
       "bodies": [
         {
           "angular_rate": 0.0,
@@ -1603,60 +1594,82 @@
           "orbit_radius": 0.0,
           "phase": 0.0,
           "primary": true,
-          "radius": 2.876256,
-          "vertical_bias": -0.760176
+          "radius": 1.968545,
+          "vertical_bias": -1.380088
         },
         {
-          "angular_rate": 0.208469,
-          "eccentricity": 0.204258,
+          "angular_rate": -0.227066,
+          "eccentricity": 0.227296,
           "id": "b-1",
-          "inclination": -0.389894,
-          "orbit_radius": 8.922435,
-          "phase": 1.687771,
+          "inclination": 0.364865,
+          "orbit_radius": 8.819616,
+          "phase": 3.95455,
           "primary": false,
-          "radius": 0.779177,
+          "radius": 0.423869,
           "vertical_bias": 0.0
         },
         {
-          "angular_rate": 0.283469,
-          "eccentricity": 0.15558,
+          "angular_rate": -0.302066,
+          "eccentricity": 0.205038,
           "id": "b-2",
-          "inclination": -0.318342,
-          "orbit_radius": 13.575789,
-          "phase": 2.689643,
+          "inclination": -0.089611,
+          "orbit_radius": 13.326839,
+          "phase": 3.584416,
           "primary": false,
-          "radius": 0.605009,
-          "vertical_bias": 0.760176
+          "radius": 0.309397,
+          "vertical_bias": 1.380088
         },
         {
-          "angular_rate": 0.358469,
-          "eccentricity": 0.121628,
+          "angular_rate": 0.377066,
+          "eccentricity": 0.280913,
           "id": "b-3",
-          "inclination": 0.030681,
-          "orbit_radius": 17.319677,
-          "phase": 3.108274,
+          "inclination": 0.632459,
+          "orbit_radius": 20.306624,
+          "phase": 5.624124,
           "primary": false,
-          "radius": 0.432007,
-          "vertical_bias": -0.760176
+          "radius": 0.203599,
+          "vertical_bias": -1.380088
         },
         {
-          "angular_rate": 0.433469,
-          "eccentricity": 0.127395,
+          "angular_rate": 0.452066,
+          "eccentricity": 0.289552,
           "id": "b-4",
-          "inclination": 0.125488,
-          "orbit_radius": 21.618328,
-          "phase": 4.933521,
+          "inclination": 0.16613,
+          "orbit_radius": 24.840078,
+          "phase": 4.377396,
           "primary": false,
-          "radius": 0.396366,
+          "radius": 0.170524,
           "vertical_bias": 0.0
+        },
+        {
+          "angular_rate": -0.527066,
+          "eccentricity": 0.274243,
+          "id": "b-5",
+          "inclination": 0.057874,
+          "orbit_radius": 29.612186,
+          "phase": 4.225414,
+          "primary": false,
+          "radius": 0.16,
+          "vertical_bias": 1.380088
+        },
+        {
+          "angular_rate": -0.602066,
+          "eccentricity": 0.261112,
+          "id": "b-6",
+          "inclination": -0.679324,
+          "orbit_radius": 35.27467,
+          "phase": 1.27555,
+          "primary": false,
+          "radius": 0.16,
+          "vertical_bias": -1.380088
         }
       ],
-      "fragility": 0.380088,
+      "fragility": 0.690044,
       "id": "B",
-      "massiveness": 0.089461,
-      "plane_tilt": 0.330875,
-      "precession": 0.014103,
-      "ring_count": 4
+      "massiveness": 0.048309,
+      "plane_tilt": -0.18115,
+      "precession": -0.020878,
+      "ring_count": 5
     }
   },
   "sections": [

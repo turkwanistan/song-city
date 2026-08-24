@@ -1,0 +1,215 @@
+{
+  "ballet_plan_version": "0.2",
+  "overall": "PASS",
+  "suite_checks": {
+    "at_least_five_real_tracks": true,
+    "distinct_scene_signatures": true
+  },
+  "tracks": [
+    {
+      "architectures": [
+        "balanced",
+        "filigree",
+        "monolith"
+      ],
+      "bar_count": 226,
+      "body_count_range": [
+        3,
+        8
+      ],
+      "checks": {
+        "audio_link_exists": true,
+        "duration_matches_index": true,
+        "has_selected_major_transition": true,
+        "has_structural_plan": true,
+        "morphology_varies": true,
+        "transition_density_bounded": true,
+        "transition_spacing_bounded": true
+      },
+      "duration": 470.2041,
+      "id": "real__bob_moses_tearing_me_up",
+      "label": "Bob Moses - Tearing Me Up",
+      "motif_count": 9,
+      "scene_signature": "c39c989bc2edf56ea23ee961194278935b1a179ae5022bd2dcaa1b3ec8e01d7e",
+      "section_count": 37,
+      "status": "PASS",
+      "transition_count": 5,
+      "transition_kinds": [
+        "plane-fold",
+        "collapse-release",
+        "plane-fold",
+        "collapse-release",
+        "plane-fold"
+      ],
+      "transition_times": [
+        83.2264,
+        166.4264,
+        282.9064,
+        418.1064,
+        457.6264
+      ]
+    },
+    {
+      "architectures": [
+        "balanced",
+        "filigree",
+        "monolith"
+      ],
+      "bar_count": 114,
+      "body_count_range": [
+        2,
+        7
+      ],
+      "checks": {
+        "audio_link_exists": true,
+        "duration_matches_index": true,
+        "has_selected_major_transition": true,
+        "has_structural_plan": true,
+        "morphology_varies": true,
+        "transition_density_bounded": true,
+        "transition_spacing_bounded": true
+      },
+      "duration": 274.008,
+      "id": "real__led_zeppelin_ramble_on_official_audio",
+      "label": "Led Zeppelin - Ramble On (Official Audio)",
+      "motif_count": 3,
+      "scene_signature": "5ea82735ad5edb7b7a79efa3a5af4b88c20b16f802f2852aa3b673d95f325809",
+      "section_count": 18,
+      "status": "PASS",
+      "transition_count": 4,
+      "transition_kinds": [
+        "collapse-release",
+        "plane-fold",
+        "plane-fold",
+        "plane-fold"
+      ],
+      "transition_times": [
+        101.2464,
+        175.6464,
+        206.8464,
+        218.8464
+      ]
+    },
+    {
+      "architectures": [
+        "balanced",
+        "filigree",
+        "monolith"
+      ],
+      "bar_count": 228,
+      "body_count_range": [
+        2,
+        7
+      ],
+      "checks": {
+        "audio_link_exists": true,
+        "duration_matches_index": true,
+        "has_selected_major_transition": true,
+        "has_structural_plan": true,
+        "morphology_varies": true,
+        "transition_density_bounded": true,
+        "transition_spacing_bounded": true
+      },
+      "duration": 366.1061,
+      "id": "real__plini_selenium_forest_audio",
+      "label": "Plini - Selenium Forest (Audio)",
+      "motif_count": 17,
+      "scene_signature": "e0db41077790aba1a938d4cc72e8d3b9c0a1d71ca1c729a30248a4d4318069bc",
+      "section_count": 45,
+      "status": "PASS",
+      "transition_count": 4,
+      "transition_kinds": [
+        "plane-fold",
+        "collapse-release",
+        "plane-fold",
+        "collapse-release"
+      ],
+      "transition_times": [
+        9.8464,
+        25.8464,
+        51.4464,
+        77.0464
+      ]
+    },
+    {
+      "architectures": [
+        "balanced",
+        "monolith"
+      ],
+      "bar_count": 134,
+      "body_count_range": [
+        3,
+        4
+      ],
+      "checks": {
+        "audio_link_exists": true,
+        "duration_matches_index": true,
+        "has_selected_major_transition": true,
+        "has_structural_plan": true,
+        "morphology_varies": true,
+        "transition_density_bounded": true,
+        "transition_spacing_bounded": true
+      },
+      "duration": 225.2278,
+      "id": "real__the_prodigy_firestarter_official_video",
+      "label": "The Prodigy - Firestarter (Official Video)",
+      "motif_count": 4,
+      "scene_signature": "2469becc3fb9603acc9f8f4acb6d8ce5fa34217e8703f993c087732e85864d57",
+      "section_count": 16,
+      "status": "PASS",
+      "transition_count": 2,
+      "transition_kinds": [
+        "collapse-release",
+        "plane-fold"
+      ],
+      "transition_times": [
+        20.1864,
+        196.5864
+      ]
+    },
+    {
+      "architectures": [
+        "balanced",
+        "filigree"
+      ],
+      "bar_count": 191,
+      "body_count_range": [
+        3,
+        8
+      ],
+      "checks": {
+        "audio_link_exists": true,
+        "duration_matches_index": true,
+        "has_selected_major_transition": true,
+        "has_structural_plan": true,
+        "morphology_varies": true,
+        "transition_density_bounded": true,
+        "transition_spacing_bounded": true
+      },
+      "duration": 397.2441,
+      "id": "real__wham_everything_she_wants_official_video",
+      "label": "Wham! - Everything She Wants (Official Video)",
+      "motif_count": 7,
+      "scene_signature": "bfe39a3aaf05554039556b663b540a9393e8023d97210092eb69ea45cb3c97a9",
+      "section_count": 35,
+      "status": "PASS",
+      "transition_count": 6,
+      "transition_kinds": [
+        "collapse-release",
+        "plane-fold",
+        "plane-fold",
+        "collapse-release",
+        "plane-fold",
+        "plane-fold"
+      ],
+      "transition_times": [
+        8.4464,
+        37.5664,
+        187.3264,
+        247.6464,
+        285.0864,
+        305.8864
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@ try:
 except ImportError:  # pragma: no cover - exercised only outside the project venv
     np = None
 
-BALLET_PLAN_VERSION = "0.1"
+BALLET_PLAN_VERSION = "0.2"
 CURVE_HZ = 10.0
 
 
@@ -63,21 +63,39 @@ def _character_for_label(telemetry: Mapping[str, Any], label: str) -> Mapping[st
     return {}
 
 
+
+def _relative_label_characters(telemetry: Mapping[str, Any], labels: list[str]) -> dict[str, dict[str, float]]:
+    keys = ("bass", "brightness", "percussiveness", "stereo_width")
+    chars = {label: dict(_character_for_label(telemetry, label)) for label in labels}
+    out = {label: {} for label in labels}
+    for key in keys:
+        values = [float(chars[label].get(key, 0.0)) for label in labels]
+        lo, hi = min(values), max(values)
+        span = hi - lo
+        for label, value in zip(labels, values):
+            out[label][key] = _clamp((value - lo) / span) if len(labels) > 1 and span > 0.015 else _clamp(value)
+    return out
+
 def _make_motif(
     label: str,
     character: Mapping[str, Any],
     global_morph: Mapping[str, float],
     master_seed: int,
     silence: bool,
+    relative: Mapping[str, float] | None = None,
 ) -> dict[str, Any]:
     rng = random.Random(_label_seed(master_seed, label))
     bass = _clamp(float(character.get("bass", global_morph["massiveness"])))
     brightness = _clamp(float(character.get("brightness", global_morph["fragility"])))
     percussive = _clamp(float(character.get("percussiveness", 0.0)))
     width = _clamp(float(character.get("stereo_width", global_morph["spatiality"])))
-    massiveness = _clamp(0.82 * bass + 0.18 * global_morph["massiveness"])
-    fragility = _clamp(max(brightness, global_morph["fragility"] * 0.65))
-    articulation = _clamp(percussive)
+    rel = relative or {}
+    raw_mass = _clamp(0.82 * bass + 0.18 * global_morph["massiveness"])
+    raw_fragility = _clamp(max(brightness, global_morph["fragility"] * 0.65))
+    massiveness = _clamp(0.54 * raw_mass + 0.46 * float(rel.get("bass", raw_mass)))
+    fragility = _clamp(0.50 * raw_fragility + 0.50 * float(rel.get("brightness", raw_fragility)))
+    articulation = _clamp(0.58 * percussive + 0.42 * float(rel.get("percussiveness", percussive)))
+    width = _clamp(0.62 * width + 0.38 * float(rel.get("stereo_width", width)))
 
     if silence:
         body_count = 1
@@ -121,7 +139,7 @@ def _make_motif(
             }
         )
 
-    architecture = "monolith" if massiveness > 0.68 else "filigree" if fragility > 0.6 else "balanced"
+    architecture = "monolith" if massiveness > 0.68 else "filigree" if fragility > 0.53 else "balanced"
     return {
         "id": label,
         "architecture": architecture,
@@ -168,19 +186,56 @@ def _downsample_curves(frames: Mapping[str, Any], duration: float) -> dict[str, 
 
 
 def _major_transitions(telemetry: Mapping[str, Any]) -> list[dict[str, Any]]:
-    sections = telemetry.get("sections", [])
+    sections = list(telemetry.get("sections", []))
+    candidates = sections[1:]
+    if not candidates:
+        return []
+    values = sorted(_clamp(s.get("novelty", 0.0)) for s in candidates)
+    if not any(values):
+        return []
+
+    def quantile(q: float) -> float:
+        if len(values) == 1:
+            return values[0]
+        pos = q * (len(values) - 1)
+        lo = int(math.floor(pos))
+        hi = min(len(values) - 1, lo + 1)
+        f = pos - lo
+        return values[lo] * (1.0 - f) + values[hi] * f
+
+    q75, q90 = quantile(0.75), quantile(0.90)
+    threshold = min(0.35, max(0.035, q75 + 0.35 * (q90 - q75)))
+    ranked = sorted(((_clamp(s.get("novelty", 0.0)), s) for s in candidates if _clamp(s.get("novelty", 0.0)) >= threshold), reverse=True, key=lambda x: x[0])
+    duration = float(telemetry.get("source", {}).get("duration_seconds", candidates[-1].get("end", 0.0) or 0.0))
+    max_events = max(1, min(12, int(round(duration / 40.0)) or 1))
+    min_spacing = max(4.0, min(12.0, duration / 30.0 if duration else 4.0))
+
+    # Preserve every unequivocally strong absolute boundary. Adaptive ranking is
+    # only for real-song cases whose meaningful section novelty lives lower.
+    absolute = [(novelty, section) for novelty, section in ranked if novelty >= 0.75]
+    chosen: list[tuple[float, Mapping[str, Any]]] = list(absolute)
+    for novelty, section in ranked:
+        if novelty >= 0.75:
+            continue
+        t = float(section["start"])
+        if any(abs(t - float(other[1]["start"])) < min_spacing for other in chosen):
+            continue
+        chosen.append((novelty, section))
+        if len(chosen) >= max_events + len(absolute):
+            break
+
     out = []
-    for section in sections[1:]:
-        novelty = _clamp(section.get("novelty", 0.0))
-        if novelty >= 0.35:
-            out.append(
-                {
-                    "time": _r(section["start"], 4),
-                    "novelty": _r(novelty),
-                    "to_motif": section.get("label", "A"),
-                    "kind": "collapse-release" if novelty >= 0.75 else "plane-fold",
-                }
-            )
+    for novelty, section in sorted(chosen, key=lambda x: float(x[1]["start"])):
+        rank = sum(v <= novelty for v in values) / len(values)
+        visual_novelty = max(novelty, 0.45 + 0.40 * rank)
+        out.append({
+            "time": _r(section["start"], 4),
+            "source_novelty": _r(novelty),
+            "relative_rank": _r(rank),
+            "novelty": _r(_clamp(visual_novelty)),
+            "to_motif": section.get("label", "A"),
+            "kind": "collapse-release" if novelty >= 0.75 or rank >= 0.96 else "plane-fold",
+        })
     return out
 
 
@@ -333,8 +388,10 @@ def compile_scene_plan(telemetry: Mapping[str, Any], frames: Mapping[str, Any], 
     if not labels:
         labels = ["FREE"]
 
+    has_sections = bool(telemetry.get("sections", []))
+    relative_characters = _relative_label_characters(telemetry, labels) if has_sections else {label: None for label in labels}
     motifs = {
-        label: _make_motif(label, _character_for_label(telemetry, label), global_morph, master_seed, silence)
+        label: _make_motif(label, _character_for_label(telemetry, label), global_morph, master_seed, silence, relative_characters[label])
         for label in labels
     }
     sections = _sections(telemetry)

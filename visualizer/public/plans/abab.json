@@ -2968,18 +2968,24 @@
       {
         "kind": "collapse-release",
         "novelty": 0.950548,
+        "relative_rank": 0.666667,
+        "source_novelty": 0.950548,
         "time": 4.0464,
         "to_motif": "B"
       },
       {
         "kind": "collapse-release",
         "novelty": 0.96595,
+        "relative_rank": 1.0,
+        "source_novelty": 0.96595,
         "time": 8.0464,
         "to_motif": "A"
       },
       {
         "kind": "collapse-release",
         "novelty": 0.950548,
+        "relative_rank": 0.666667,
+        "source_novelty": 0.950548,
         "time": 12.0464,
         "to_motif": "B"
       }
@@ -2997,8 +3003,8 @@
     "spatiality": 0.0
   },
   "metadata": {
-    "ballet_plan_version": "0.1",
-    "deterministic_seed": "16373251480410405022",
+    "ballet_plan_version": "0.2",
+    "deterministic_seed": "7223545394215548973",
     "duration": 16.0,
     "seed": 0,
     "source_filename": "abab.wav",
@@ -3009,7 +3015,7 @@
     "A": {
       "architecture": "monolith",
       "articulation": 0.009452,
-      "base_spread": 0.763321,
+      "base_spread": 0.756661,
       "bodies": [
         {
           "angular_rate": 0.0,
@@ -3019,32 +3025,32 @@
           "orbit_radius": 0.0,
           "phase": 0.0,
           "primary": true,
-          "radius": 9.352788,
-          "vertical_bias": -0.059205
+          "radius": 10.250637,
+          "vertical_bias": -0.029602
         },
         {
-          "angular_rate": 0.188099,
-          "eccentricity": 0.087842,
+          "angular_rate": 0.187211,
+          "eccentricity": 0.040317,
           "id": "a-1",
-          "inclination": -0.169585,
-          "orbit_radius": 16.488809,
-          "phase": 5.797655,
+          "inclination": 0.215458,
+          "orbit_radius": 16.579889,
+          "phase": 4.426936,
           "primary": false,
-          "radius": 2.675929,
+          "radius": 3.654242,
           "vertical_bias": 0.0
         }
       ],
-      "fragility": 0.029602,
+      "fragility": 0.014801,
       "id": "A",
-      "massiveness": 0.777185,
-      "plane_tilt": 0.076894,
-      "precession": 0.043053,
+      "massiveness": 0.87968,
+      "plane_tilt": -0.009806,
+      "precession": -0.044681,
       "ring_count": 2
     },
     "B": {
-      "architecture": "balanced",
+      "architecture": "filigree",
       "articulation": 0.012849,
-      "base_spread": 0.780224,
+      "base_spread": 0.990112,
       "bodies": [
         {
           "angular_rate": 0.0,
@@ -3054,38 +3060,71 @@
           "orbit_radius": 0.0,
           "phase": 0.0,
           "primary": true,
-          "radius": 3.488735,
-          "vertical_bias": -0.13433
+          "radius": 2.276753,
+          "vertical_bias": -1.067165
         },
         {
-          "angular_rate": -0.190829,
-          "eccentricity": 0.056669,
+          "angular_rate": 0.218814,
+          "eccentricity": 0.241075,
           "id": "b-1",
-          "inclination": -0.186542,
-          "orbit_radius": 7.962257,
-          "phase": 2.41197,
+          "inclination": 0.582101,
+          "orbit_radius": 7.89559,
+          "phase": 2.242449,
           "primary": false,
-          "radius": 1.20911,
+          "radius": 0.523336,
           "vertical_bias": 0.0
         },
         {
-          "angular_rate": -0.265829,
-          "eccentricity": 0.1271,
+          "angular_rate": -0.293814,
+          "eccentricity": 0.226372,
           "id": "b-2",
-          "inclination": -0.163895,
-          "orbit_radius": 11.339236,
-          "phase": 0.07395,
+          "inclination": -0.407602,
+          "orbit_radius": 12.923227,
+          "phase": 1.225328,
           "primary": false,
-          "radius": 0.649531,
-          "vertical_bias": 0.13433
+          "radius": 0.386439,
+          "vertical_bias": 1.067165
+        },
+        {
+          "angular_rate": 0.368814,
+          "eccentricity": 0.267606,
+          "id": "b-3",
+          "inclination": 0.130983,
+          "orbit_radius": 17.517523,
+          "phase": 0.371997,
+          "primary": false,
+          "radius": 0.339041,
+          "vertical_bias": -1.067165
+        },
+        {
+          "angular_rate": 0.443814,
+          "eccentricity": 0.168024,
+          "id": "b-4",
+          "inclination": -0.276504,
+          "orbit_radius": 22.26137,
+          "phase": 5.374411,
+          "primary": false,
+          "radius": 0.215624,
+          "vertical_bias": 0.0
+        },
+        {
+          "angular_rate": -0.518814,
+          "eccentricity": 0.230885,
+          "id": "b-5",
+          "inclination": 0.326739,
+          "orbit_radius": 27.304731,
+          "phase": 4.191558,
+          "primary": false,
+          "radius": 0.191323,
+          "vertical_bias": 1.067165
         }
       ],
-      "fragility": 0.067165,
+      "fragility": 0.533582,
       "id": "B",
-      "massiveness": 0.095251,
-      "plane_tilt": -0.163689,
-      "precession": -0.007091,
-      "ring_count": 2
+      "massiveness": 0.051435,
+      "plane_tilt": -0.19284,
+      "precession": 0.037328,
+      "ring_count": 5
     }
   },
   "sections": [

@@ -40,6 +40,13 @@ def test_abab_reuses_motif_identity():
     assert plan["sections"][2]["mutation"] < 0.001
 
 
+def test_abab_preserves_all_strong_structural_boundaries():
+    telemetry, frames = load_fixture("abab")
+    plan = compile_scene_plan(telemetry, frames)
+    assert [event["time"] for event in plan["events"]["transitions"]] == [4.0464, 8.0464, 12.0464]
+    assert all(event["kind"] == "collapse-release" for event in plan["events"]["transitions"])
+
+
 def test_dense_only_stereo_motion_compiles_and_moves():
     telemetry, frames = load_fixture("stereo_motion")
     plan = compile_scene_plan(telemetry, frames)

@@ -354,8 +354,8 @@
     "spatiality": 0.0
   },
   "metadata": {
-    "ballet_plan_version": "0.1",
-    "deterministic_seed": "7545356520944951521",
+    "ballet_plan_version": "0.2",
+    "deterministic_seed": "13907390598422991965",
     "duration": 2.0,
     "seed": 0,
     "source_filename": "silence.wav",
@@ -383,8 +383,8 @@
       "fragility": 0.0,
       "id": "FREE",
       "massiveness": 0.0,
-      "plane_tilt": 0.099331,
-      "precession": 0.027493,
+      "plane_tilt": -0.008558,
+      "precession": 0.017944,
       "ring_count": 1
     }
   },

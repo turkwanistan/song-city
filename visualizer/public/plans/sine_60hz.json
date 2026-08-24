@@ -395,8 +395,8 @@
     "spatiality": 0.0
   },
   "metadata": {
-    "ballet_plan_version": "0.1",
-    "deterministic_seed": "17544060155179203694",
+    "ballet_plan_version": "0.2",
+    "deterministic_seed": "11140706736831711212",
     "duration": 2.0,
     "seed": 0,
     "source_filename": "sine_60hz.wav",
@@ -421,22 +421,22 @@
           "vertical_bias": -0.010878
         },
         {
-          "angular_rate": 0.185326,
-          "eccentricity": 0.029721,
+          "angular_rate": -0.185326,
+          "eccentricity": 0.071074,
           "id": "free-1",
-          "inclination": -0.145101,
-          "orbit_radius": 18.473571,
-          "phase": 4.062659,
+          "inclination": -0.079433,
+          "orbit_radius": 18.281984,
+          "phase": 0.517857,
           "primary": false,
-          "radius": 3.465647,
+          "radius": 3.928179,
           "vertical_bias": 0.0
         }
       ],
       "fragility": 0.005439,
       "id": "FREE",
       "massiveness": 0.99999,
-      "plane_tilt": 0.167152,
-      "precession": -0.032281,
+      "plane_tilt": -0.184627,
+      "precession": -0.0117,
       "ring_count": 2
     }
   },

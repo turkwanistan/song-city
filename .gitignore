@@ -6,3 +6,5 @@ output/
 artifacts/tmp/
 private_audio/*
 !private_audio/README.md
+visualizer/public/real-plans/
+visualizer/public/real-audio/

@@ -6,6 +6,8 @@
   "scripts": {
     "generate-plans": "cd .. && PYTHONPATH=. .venv/bin/python tools/prepare_ballet.py --fixtures",
     "check": "node --check app.js",
-    "build": "npm run generate-plans && npm run check"
+    "build": "npm run generate-plans && npm run check",
+    "generate-real": "cd .. && PYTHONPATH=. .venv/bin/python tools/prepare_real_ballet.py",
+    "serve": "cd .. && python tools/serve_ballet.py 18080"
   }
 }

@@ -1,10 +1,10 @@
 {
-  "ballet_plan_version": "0.1",
+  "ballet_plan_version": "0.2",
   "checks": [
     {
       "evidence": {
         "A_repeat_mutation": 0.0,
-        "A_signature": "2de5b1be04bbadb5db0ce4bf44af8bd4acaee672fa97409bbbb9a3fcad6fdde3",
+        "A_signature": "bef44087677f288566479b388b1e57db753cda243d84dc0dfd3b5b56e9de950f",
         "labels": [
           "A",
           "B",
@@ -52,12 +52,14 @@
     {
       "evidence": {
         "A_architecture": "monolith",
-        "A_bodies": 3,
-        "B_architecture": "balanced",
-        "B_bodies": 5,
+        "A_bodies": 2,
+        "B_architecture": "filigree",
+        "B_bodies": 7,
         "transition": {
           "kind": "collapse-release",
-          "novelty": 0.826888,
+          "novelty": 0.85,
+          "relative_rank": 1.0,
+          "source_novelty": 0.826888,
           "time": 4.0464,
           "to_motif": "B"
         }

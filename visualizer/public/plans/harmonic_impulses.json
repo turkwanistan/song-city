@@ -1113,8 +1113,8 @@
     "spatiality": 0.0
   },
   "metadata": {
-    "ballet_plan_version": "0.1",
-    "deterministic_seed": "15518838703579754169",
+    "ballet_plan_version": "0.2",
+    "deterministic_seed": "2185522358460853461",
     "duration": 6.0,
     "seed": 0,
     "source_filename": "harmonic_impulses.wav",
@@ -1135,26 +1135,26 @@
           "orbit_radius": 0.0,
           "phase": 0.0,
           "primary": true,
-          "radius": 9.527943,
+          "radius": 9.458901,
           "vertical_bias": -0.049
         },
         {
-          "angular_rate": -0.187543,
-          "eccentricity": 0.066795,
+          "angular_rate": 0.187543,
+          "eccentricity": 0.050105,
           "id": "a-1",
-          "inclination": -0.163498,
-          "orbit_radius": 15.627156,
-          "phase": 1.465815,
+          "inclination": 0.123343,
+          "orbit_radius": 15.841578,
+          "phase": 2.223564,
           "primary": false,
-          "radius": 2.557769,
+          "radius": 2.967353,
           "vertical_bias": 0.0
         }
       ],
       "fragility": 0.0245,
       "id": "A",
-      "massiveness": 0.796711,
-      "plane_tilt": 0.00444,
-      "precession": -0.035962,
+      "massiveness": 0.788588,
+      "plane_tilt": -0.037941,
+      "precession": -0.032768,
       "ring_count": 2
     }
   },
