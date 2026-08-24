@@ -70,7 +70,12 @@ def estimate_bpm(frames: dict[str, Any], config: dict | None = None) -> tuple[fl
                 best_score = score
                 best_bpm = bpm
 
-    if interval_bpm is not None and best_bpm is not None:
+    if interval_bpm is None:
+        # Autocorrelation alone is not enough: a stationary tone can create
+        # periodic window/leakage modulation. Require at least one plausible
+        # transient-to-transient interval before declaring musical tempo.
+        return None, max(0.0, min(1.0, best_score))
+    if best_bpm is not None:
         # Prefer interval evidence when it agrees with autocorrelation or its octave.
         ratios = [interval_bpm / best_bpm, interval_bpm / (best_bpm * 2.0), interval_bpm / (best_bpm * 0.5)]
         if min(abs(math.log2(max(EPS, r))) for r in ratios) < 0.09:
@@ -80,7 +85,7 @@ def estimate_bpm(frames: dict[str, Any], config: dict | None = None) -> tuple[fl
         else:
             bpm = interval_bpm
     else:
-        bpm = interval_bpm if interval_bpm is not None else best_bpm
+        bpm = interval_bpm
     if bpm is None or not (min_bpm <= bpm <= max_bpm):
         return None, max(0.0, best_score)
     return round(float(bpm), 6), max(0.0, min(1.0, best_score))

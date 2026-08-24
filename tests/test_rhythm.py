@@ -53,6 +53,13 @@ def test_bar_summaries_are_bounded_and_locally_useful(tmp_path: Path) -> None:
         assert bar["onset_density_hz"] >= 0.0
 
 
+def test_steady_tone_has_no_invented_tempo(tmp_path: Path) -> None:
+    _, _, bpm, beats, bars, _ = _analyze("sine_60hz", tmp_path)
+    assert bpm is None
+    assert beats == []
+    assert bars == []
+
+
 def test_silence_has_no_invented_tempo(tmp_path: Path) -> None:
     _, _, bpm, beats, bars, diag = _analyze("silence", tmp_path)
     assert bpm is None
