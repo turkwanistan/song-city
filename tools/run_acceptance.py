@@ -61,6 +61,9 @@ def main() -> None:
             "source_sha256": fixture["sha256"],
             "duration_seconds": report["duration_seconds"],
             "bpm": report["bpm"],
+            "integrated_lufs": report.get("integrated_lufs"),
+            "loudness_range_lu": report.get("loudness_range_lu"),
+            "loudness_backend": telemetry["analysis"]["backends"]["loudness"],
             "beats": report["beat_count"],
             "bars": report["bar_count"],
             "sections": report["section_count"],
@@ -148,7 +151,7 @@ def main() -> None:
         ]),
         "B_TIMING": click["bpm"] is not None and abs(click["bpm"] - 120.0) <= 2.0 and accent["bpm"] is not None and abs(accent["bpm"] - 120.0) <= 2.0,
         "C_STRUCTURE": creative_evidence["structural_contrast"]["pass"],
-        "D_ENGINEERING": deterministic["telemetry_byte_identical"] and deterministic["frames_byte_identical"],
+        "D_ENGINEERING": deterministic["telemetry_byte_identical"] and deterministic["frames_byte_identical"] and accent["integrated_lufs"] is not None and accent["loudness_backend"] == "ffmpeg-ebur128",
         "E_CREATIVE_USEFULNESS": all(item["pass"] for item in creative_evidence.values()),
     }
 
@@ -176,8 +179,8 @@ def main() -> None:
         "golden_summaries": summaries,
         "environment_limitations": [
             "No user audio files existed in the new project before synthetic acceptance.",
-            "FFmpeg/ffprobe unavailable; MP3 equivalence and EBU R128 are not benchmarked.",
-            "librosa/Beat This unavailable in the Python 3.12 sandbox; deterministic fallback backend is accepted for this MVP.",
+            "Beat This remains unavailable and was not benchmarked.",
+            "librosa 0.11.0 is available through the project-local Python 3.12 environment and is benchmarked separately; schema 0.1 retains the deterministic fallback DSP/HPSS semantics.",
         ],
     }
     (ROOT / "acceptance.json").write_text(json.dumps(acceptance, indent=2, sort_keys=True) + "\n")

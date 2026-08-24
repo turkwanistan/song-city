@@ -16,6 +16,7 @@ from typing import Any
 from .config import DEFAULT_CONFIG, FRAME_ARRAYS, SCHEMA_VERSION
 from .decode import capabilities, load_audio
 from .dsp import BAND_NAMES, analyze_frames
+from .loudness import measure_ebur128
 from .npzio import write_npz
 from .rhythm import analyze_rhythm
 from .structure import analyze_structure
@@ -83,6 +84,7 @@ def analyze_song(audio_path: str | Path, output_root: str | Path = "output", con
     frames, normalization, dsp_diagnostics = analyze_frames(audio, cfg)
     bpm, beats, bars, rhythm_diag = analyze_rhythm(frames, audio.duration_seconds, cfg)
     sections, structure_diag = analyze_structure(bars, audio.duration_seconds, cfg)
+    loudness = measure_ebur128(audio.path)
 
     caps = capabilities()
     librosa_available = importlib.util.find_spec("librosa") is not None
@@ -90,8 +92,10 @@ def analyze_song(audio_path: str | Path, output_root: str | Path = "output", con
     warnings: list[str] = []
     if not (caps["ffmpeg"] and caps["ffprobe"]):
         warnings.append("ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available")
+    elif loudness.warning:
+        warnings.append(loudness.warning)
     if not librosa_available:
-        warnings.append("librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used")
+        warnings.append("librosa not active in current runtime: deterministic schema 0.1 MIR backend used")
     if not beat_this_available:
         warnings.append("Beat This unavailable: optional checkpoint benchmark not run")
 
@@ -116,15 +120,15 @@ def analyze_song(audio_path: str | Path, output_root: str | Path = "output", con
                 "beats": rhythm_diag["tempo_backend"],
                 "bars": rhythm_diag["bar_backend"],
                 "structure": structure_diag["backend"],
-                "loudness": "ffmpeg-ebur128" if caps["ffmpeg"] else "unavailable",
+                "loudness": loudness.backend,
                 "librosa_available": librosa_available,
                 "beat_this_available": beat_this_available,
             },
         },
         "global": {
             "bpm": bpm,
-            "integrated_lufs": None,
-            "loudness_range_lu": None,
+            "integrated_lufs": None if loudness.integrated_lufs is None else round(loudness.integrated_lufs, 3),
+            "loudness_range_lu": None if loudness.loudness_range_lu is None else round(loudness.loudness_range_lu, 3),
             "mean_rms": round(_mean([float(x) for x in frames["rms"]]), 9),
             "mean_db_rms": round(_mean([float(x) for x in frames["db_rms"]]), 6),
             "mean_centroid_hz": round(_mean([float(x) for x in frames["centroid_hz"]]), 6),
@@ -150,6 +154,11 @@ def analyze_song(audio_path: str | Path, output_root: str | Path = "output", con
         "diagnostics": {
             "warnings": warnings,
             "dsp": dsp_diagnostics,
+            "loudness": {
+                "backend": loudness.backend,
+                "momentary_max_lufs": None if loudness.momentary_max_lufs is None else round(loudness.momentary_max_lufs, 3),
+                "short_term_max_lufs": None if loudness.short_term_max_lufs is None else round(loudness.short_term_max_lufs, 3),
+            },
             "rhythm": rhythm_diag,
             "structure": structure_diag,
         },
@@ -175,6 +184,8 @@ def analyze_song(audio_path: str | Path, output_root: str | Path = "output", con
         "source_sha256": audio.sha256,
         "duration_seconds": round(audio.duration_seconds, 6),
         "bpm": bpm,
+        "integrated_lufs": telemetry["global"]["integrated_lufs"],
+        "loudness_range_lu": telemetry["global"]["loudness_range_lu"],
         "beat_count": len(beats),
         "bar_count": len(bars),
         "section_count": len(sections),

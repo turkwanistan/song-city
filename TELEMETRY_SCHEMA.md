@@ -9,7 +9,7 @@ Schema version `0.1` is frozen for the MVP. Dense frame arrays live in `frames.n
 - Robust normalized series use the 5th percentile as 0 and 95th percentile as 1, clamped to `[0,1]`. Constant/degenerate series normalize to 0. For positive-valued series, “degenerate” includes a 5th–95th percentile span no larger than 10% of the median; this prevents tiny analysis-window wobble in effectively steady signals from being exaggerated into full-range visual motion. Percentiles are deterministic linear interpolation over sorted finite values.
 - Spectral band values and chroma are per-frame proportions and therefore already bounded; they are not percentile-rescaled.
 - Raw values are retained when their units are meaningful.
-- RMS/dB RMS are not LUFS. LUFS fields are nullable and may only be populated by a real loudness backend such as FFmpeg EBU R128.
+- RMS/dB RMS are not LUFS. When FFmpeg is available, integrated LUFS and loudness range are measured from the original source audio with the EBU R128 filter; they remain nullable if a finite measurement is unavailable. Diagnostic momentary/short-term maxima may also be retained.
 
 ## Frequency bands
 
@@ -67,7 +67,7 @@ Top-level keys:
 - `schema_version`: exactly `"0.1"`.
 - `source`: filename, SHA-256, source/canonical sample rate, channels, duration, codec/container metadata when available.
 - `analysis`: full frozen config plus backend names/capabilities.
-- `global`: BPM, integrated LUFS/LRA when genuinely available, global energy/spectral/stereo summaries.
+- `global`: BPM, true FFmpeg EBU R128 integrated LUFS/LRA when available, global energy/spectral/stereo summaries.
 - `dense`: frame count, timeline Hz, NPZ filename and array names.
 - `beats`: sparse beat objects.
 - `bars`: four-beat structural units where possible.
@@ -122,7 +122,7 @@ Likely Song City use: districts/neighborhood archetypes, repeated architectural 
 
 ## `report.json`
 
-Compact acceptance/evidence artifact containing duration, BPM, beat/bar/section/onset counts, strongest/quietest regions, strongest bass, brightest region, widest stereo, largest transition, variation metrics, runtime, output size, warnings, and deterministic payload hashes. Runtime is observational and is intentionally excluded from duplicate-run byte-determinism claims.
+Compact acceptance/evidence artifact containing duration, BPM, integrated LUFS/LRA when available, beat/bar/section/onset counts, strongest/quietest regions, strongest bass, brightest region, widest stereo, largest transition, variation metrics, runtime, output size, warnings, and deterministic payload hashes. Runtime is observational and is intentionally excluded from duplicate-run byte-determinism claims.
 
 ## Compatibility rule
 

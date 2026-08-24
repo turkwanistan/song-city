@@ -1,0 +1,62 @@
+{
+  "config": {
+    "fft_size": 1024,
+    "hop_length": 441,
+    "mel_bins": 64,
+    "sample_rate": 22050
+  },
+  "determinism": {
+    "byte_identical_arrays": true,
+    "librosa_digest_a": "500d51e2ae563e6eb0588b8e54d137a13f23be3e2a5ce74ef4a6eeb8da1e81c8",
+    "librosa_digest_b": "500d51e2ae563e6eb0588b8e54d137a13f23be3e2a5ce74ef4a6eeb8da1e81c8"
+  },
+  "feature_accuracy": {
+    "fallback_centroid_60_error_hz": 0.005524953304018254,
+    "fallback_centroid_8k_error_hz": 5.275827788864262e-06,
+    "librosa_centroid_60_error_hz": 2.3599415887936246,
+    "librosa_centroid_8k_error_hz": 0.5459853114125508
+  },
+  "harmonic_identity": {
+    "expected_pitch_class": 9,
+    "fallback_dominant_pitch_class": 9,
+    "fallback_expected_share": 0.6955066542665683,
+    "librosa_dominant_pitch_class": 9,
+    "librosa_expected_share": 0.3690377473831177
+  },
+  "hpss": {
+    "fallback_click_percussive_peak_mean": 0.969216050454339,
+    "fallback_mixed_background_percussive_mean": 0.005163109755943135,
+    "fallback_mixed_click_percussive_mean": 0.07473616679464322,
+    "fallback_mixed_separation": 0.06957305703870008,
+    "fallback_tone_harmonic_mean": 0.9776035745673937,
+    "librosa_click_percussive_peak_mean": 1.0,
+    "librosa_mixed_background_percussive_mean": 0.0012760724455212402,
+    "librosa_mixed_click_percussive_mean": 0.07302460237284929,
+    "librosa_mixed_separation": 0.07174852992732805,
+    "librosa_tone_harmonic_mean": 0.9999978542327881
+  },
+  "librosa_version": "0.11.0",
+  "notes": [
+    "Production robust beat gating is intentionally not replaced or benchmark-selected here.",
+    "Runtime is directional: fallback includes custom bands/stereo while librosa bundle does not.",
+    "Promotion requires measured semantic/quality benefit, not library availability alone."
+  ],
+  "numpy_version": "2.2.6",
+  "runtime": {
+    "duration_seconds": 16.0,
+    "fallback_runs": [
+      3.6805166660342366,
+      3.5677249850705266,
+      3.6459953219164163
+    ],
+    "fallback_seconds_median": 3.6459953219164163,
+    "fixture": "abab",
+    "librosa_bundle_seconds_median": 0.34729570616036654,
+    "librosa_runs": [
+      0.34729570616036654,
+      0.35419482504948974,
+      0.34197187004610896
+    ]
+  },
+  "wall_seconds": 37.19439822412096
+}

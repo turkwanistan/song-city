@@ -87,6 +87,10 @@ def test_wav_mp3_equivalence_when_ffmpeg_exists(tmp_path: Path) -> None:
     mp3_out = analyze_song(mp3, tmp_path / "mp3_out")
     wa = json.loads((wav_out / "telemetry.json").read_text())
     ma = json.loads((mp3_out / "telemetry.json").read_text())
+    assert ma["analysis"]["backends"]["decode"] == "ffmpeg"
+    assert ma["analysis"]["backends"]["loudness"] == "ffmpeg-ebur128"
+    assert ma["global"]["integrated_lufs"] is not None
+    assert abs(wa["global"]["integrated_lufs"] - ma["global"]["integrated_lufs"]) < 1.0
     assert abs(wa["global"]["bpm"] - ma["global"]["bpm"]) <= 3.0
     for key in ("bass", "mid", "treble"):
         if key == "treble":

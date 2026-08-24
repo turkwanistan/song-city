@@ -38,6 +38,7 @@ def inspect_output(output_dir: str | Path) -> str:
         f"Song City Telemetry schema {telemetry['schema_version']}",
         f"source={telemetry['source']['filename']} sha256={telemetry['source']['sha256'][:12]}...",
         f"duration={report['duration_seconds']:.3f}s bpm={report['bpm']} frames={telemetry['dense']['frame_count']} onsets={report['onset_count']}",
+        f"loudness={report.get('integrated_lufs')} LUFS lra={report.get('loudness_range_lu')} LU",
         f"beats={report['beat_count']} bars={report['bar_count']} sections={report['section_count']} pattern={report['section_pattern'] or '(none)'}",
         f"energy     {_spark([float(b['average_energy']) for b in bars])}",
         f"bass       {_spark([float(b['bass']) for b in bars])}",

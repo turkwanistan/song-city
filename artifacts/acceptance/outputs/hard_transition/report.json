@@ -13,14 +13,16 @@
       "sha256": "77a94aade5399c4218246630e9cc5c06fe6fb218f46f02c4c05d0b14714a7e4a"
     },
     "telemetry.json": {
-      "bytes": 10822,
-      "sha256": "0c23e2694c29565193be8de60c3cac6dc38ed3cacefbd42585d8f3949962c501"
+      "bytes": 10850,
+      "sha256": "ccc316fb668cddbd0a36e91a45e6c0a989daaeb32acf314c7d3768d34de74a31"
     }
   },
+  "integrated_lufs": -9.0,
   "largest_transition": {
     "novelty": 0.826888,
     "time": 4.04644
   },
+  "loudness_range_lu": 4.9,
   "npz_shapes": {
     "bands": [
       400,
@@ -108,13 +110,13 @@
     ]
   },
   "onset_count": 29,
-  "payload_size_bytes": 184206,
+  "payload_size_bytes": 184234,
   "quietest_region": {
     "time": 0.0,
     "value": 0.0
   },
-  "real_time_factor": 0.242085,
-  "runtime_seconds": 1.936681,
+  "real_time_factor": 0.244599,
+  "runtime_seconds": 1.956789,
   "schema_version": "0.1",
   "section_count": 2,
   "section_pattern": "A-B",
@@ -136,7 +138,6 @@
     "stereo_width_std": 0.0
   },
   "warnings": [
-    "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
     "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
     "Beat This unavailable: optional checkpoint benchmark not run"
   ],

@@ -8,7 +8,7 @@
       "frame_dsp": "stdlib-deterministic-fft",
       "hpss": "median-wiener-fallback",
       "librosa_available": false,
-      "loudness": "unavailable",
+      "loudness": "ffmpeg-ebur128",
       "structure": "bar-novelty-recurrence"
     },
     "config": {
@@ -363,6 +363,11 @@
     "dsp": [
       "dense DSP backend: stdlib deterministic FFT/mel/chroma/median-HPSS"
     ],
+    "loudness": {
+      "backend": "ffmpeg-ebur128",
+      "momentary_max_lufs": -6.6,
+      "short_term_max_lufs": -8.0
+    },
     "rhythm": {
       "bar_backend": "inferred-4-beat-groups",
       "bars_inferred": true,
@@ -377,15 +382,14 @@
       "repeat_cosine_distance": 0.18
     },
     "warnings": [
-      "ffmpeg/ffprobe unavailable: compressed-codec equivalence and EBU R128 loudness not available",
       "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
       "Beat This unavailable: optional checkpoint benchmark not run"
     ]
   },
   "global": {
     "bpm": 120.0,
-    "integrated_lufs": null,
-    "loudness_range_lu": null,
+    "integrated_lufs": -10.5,
+    "loudness_range_lu": 7.7,
     "mean_band_fraction": {
       "air": 1e-06,
       "bass": 0.947786,
