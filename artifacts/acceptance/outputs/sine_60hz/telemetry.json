@@ -99,7 +99,7 @@
       "pattern": ""
     },
     "warnings": [
-      "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+      "librosa not active in current runtime: deterministic schema 0.1 MIR backend used",
       "Beat This unavailable: optional checkpoint benchmark not run"
     ]
   },

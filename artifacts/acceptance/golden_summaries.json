@@ -24,13 +24,13 @@
     "mean_stereo_width": 0.0,
     "onsets": 51,
     "pattern": "A-B-A-B",
-    "payload_size_bytes": 359560,
-    "real_time_factor": 0.247335,
+    "payload_size_bytes": 359559,
+    "real_time_factor": 0.237089,
     "repeat_similarities": [
       1.0,
       0.999905
     ],
-    "runtime_seconds": 3.957361,
+    "runtime_seconds": 3.79342,
     "section_starts": [
       0.0,
       4.04644,
@@ -39,9 +39,9 @@
     ],
     "sections": 4,
     "source_sha256": "102f76e57fb5298fa1f5bb7f6cb300510ebe5d9c774cf0251551d37c0d3c113a",
-    "telemetry_sha256": "76fe3925c459ce40495e188a133a8c2c095757a286ea0395a0105fbc7a382682",
+    "telemetry_sha256": "c4bf10e5a176640e15fb2af48e0dfb3ae258875e903fd20bc0b53e4f841744e4",
     "warnings": [
-      "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+      "librosa not active in current runtime: deterministic schema 0.1 MIR backend used",
       "Beat This unavailable: optional checkpoint benchmark not run"
     ],
     "widest_stereo": 0.0
@@ -71,18 +71,18 @@
     "mean_stereo_width": 0.0,
     "onsets": 23,
     "pattern": "A",
-    "payload_size_bytes": 270889,
-    "real_time_factor": 0.218355,
+    "payload_size_bytes": 270888,
+    "real_time_factor": 0.226287,
     "repeat_similarities": [],
-    "runtime_seconds": 2.620253,
+    "runtime_seconds": 2.715442,
     "section_starts": [
       0.0
     ],
     "sections": 1,
     "source_sha256": "20fe734224b3a91a36240c3cb2f81f7bc9a0c88d7eb8368997f3332e402600ff",
-    "telemetry_sha256": "db309d6907d84a1779c450100eb1a857cbb5290555c211723777445818e6b351",
+    "telemetry_sha256": "d8de337db19c443143c0d620e3bf7347f5acbd366a2c694af39075e5b1fa0747",
     "warnings": [
-      "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+      "librosa not active in current runtime: deterministic schema 0.1 MIR backend used",
       "Beat This unavailable: optional checkpoint benchmark not run"
     ],
     "widest_stereo": 0.0
@@ -112,16 +112,16 @@
     "mean_stereo_width": 0.0,
     "onsets": 6,
     "pattern": "",
-    "payload_size_bytes": 93170,
-    "real_time_factor": 0.255777,
+    "payload_size_bytes": 93169,
+    "real_time_factor": 0.265697,
     "repeat_similarities": [],
-    "runtime_seconds": 1.023106,
+    "runtime_seconds": 1.062789,
     "section_starts": [],
     "sections": 0,
     "source_sha256": "2dd37b60800726f2cccee2b12ef16ee5d40cef52956bfe0cb60c3f1aa9f2d7f0",
-    "telemetry_sha256": "f38b724aa17ad864960bf4b059a04bfa59a2f859db5630f76917e27a1c3df194",
+    "telemetry_sha256": "83f89c507a1137554b61e9c81a9f80e5b119c604c9d62ce123d408031f462de1",
     "warnings": [
-      "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+      "librosa not active in current runtime: deterministic schema 0.1 MIR backend used",
       "Beat This unavailable: optional checkpoint benchmark not run"
     ],
     "widest_stereo": 0.0
@@ -151,18 +151,18 @@
     "mean_stereo_width": 0.0,
     "onsets": 19,
     "pattern": "A",
-    "payload_size_bytes": 227288,
-    "real_time_factor": 0.227479,
+    "payload_size_bytes": 227287,
+    "real_time_factor": 0.226293,
     "repeat_similarities": [],
-    "runtime_seconds": 2.274788,
+    "runtime_seconds": 2.262931,
     "section_starts": [
       0.0
     ],
     "sections": 1,
     "source_sha256": "392ae4a4730806f784561402732d337de46afcba2d05946c59e809329c20f56d",
-    "telemetry_sha256": "ff323ae782cd89528f7585622dea853ef2dae5b2da7aebab00f3c4f6cd0542f4",
+    "telemetry_sha256": "74610f1802395f0b29c80e0ff407abec21a460d408633ddc4e89f66eec32e2b2",
     "warnings": [
-      "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+      "librosa not active in current runtime: deterministic schema 0.1 MIR backend used",
       "Beat This unavailable: optional checkpoint benchmark not run"
     ],
     "widest_stereo": 0.0
@@ -192,18 +192,18 @@
     "mean_stereo_width": 0.0,
     "onsets": 17,
     "pattern": "A",
-    "payload_size_bytes": 184020,
-    "real_time_factor": 0.259621,
+    "payload_size_bytes": 184019,
+    "real_time_factor": 0.256898,
     "repeat_similarities": [],
-    "runtime_seconds": 2.076966,
+    "runtime_seconds": 2.05518,
     "section_starts": [
       0.0
     ],
     "sections": 1,
     "source_sha256": "f9dfb8b140a409f28259703d0591e2d01e75999de777c874828d25d6ecbaca01",
-    "telemetry_sha256": "604024492f95982c3bee8e2b2f1c538697dd13cef5945aea971093ea2d02375f",
+    "telemetry_sha256": "0eb7c774369761545d25775818e3ec34b43099ad362d17df2a18273de673ffe0",
     "warnings": [
-      "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+      "librosa not active in current runtime: deterministic schema 0.1 MIR backend used",
       "Beat This unavailable: optional checkpoint benchmark not run"
     ],
     "widest_stereo": 0.0
@@ -233,19 +233,19 @@
     "mean_stereo_width": 0.0,
     "onsets": 29,
     "pattern": "A-B",
-    "payload_size_bytes": 184234,
-    "real_time_factor": 0.244599,
+    "payload_size_bytes": 184233,
+    "real_time_factor": 0.247962,
     "repeat_similarities": [],
-    "runtime_seconds": 1.956789,
+    "runtime_seconds": 1.983694,
     "section_starts": [
       0.0,
       4.04644
     ],
     "sections": 2,
     "source_sha256": "daa57ad1dc771137b70e503a13bce232a1f58d5acce695a6000fca20b85c7202",
-    "telemetry_sha256": "ccc316fb668cddbd0a36e91a45e6c0a989daaeb32acf314c7d3768d34de74a31",
+    "telemetry_sha256": "2eac219f46d068c00e71c306bab78854a6c5624ffb0747dc4d2d1ee9a1647fc6",
     "warnings": [
-      "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+      "librosa not active in current runtime: deterministic schema 0.1 MIR backend used",
       "Beat This unavailable: optional checkpoint benchmark not run"
     ],
     "widest_stereo": 0.0
@@ -275,18 +275,18 @@
     "mean_stereo_width": 0.0,
     "onsets": 12,
     "pattern": "A",
-    "payload_size_bytes": 140209,
-    "real_time_factor": 0.248076,
+    "payload_size_bytes": 140208,
+    "real_time_factor": 0.248712,
     "repeat_similarities": [],
-    "runtime_seconds": 1.488454,
+    "runtime_seconds": 1.49227,
     "section_starts": [
       0.0
     ],
     "sections": 1,
     "source_sha256": "f58696b480e22ab7acfc4a0435d2b80d008c2b3d0dd7f39f56f7c6a3a481431c",
-    "telemetry_sha256": "c47fea4e109ce9e72cfadbaa3bd9e9e969201f2a7e8c9d996632f36680412047",
+    "telemetry_sha256": "39fa96391f6c5399e8e7ec88591cf813ebc66e0ba4e99e860aed51dacb2a5ac0",
     "warnings": [
-      "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+      "librosa not active in current runtime: deterministic schema 0.1 MIR backend used",
       "Beat This unavailable: optional checkpoint benchmark not run"
     ],
     "widest_stereo": 0.0
@@ -316,16 +316,16 @@
     "mean_stereo_width": 0.0,
     "onsets": 0,
     "pattern": "",
-    "payload_size_bytes": 50983,
-    "real_time_factor": 0.243948,
+    "payload_size_bytes": 50982,
+    "real_time_factor": 0.241925,
     "repeat_similarities": [],
-    "runtime_seconds": 0.487896,
+    "runtime_seconds": 0.483849,
     "section_starts": [],
     "sections": 0,
     "source_sha256": "5ba66f0b9a8dd400b3037d65e5febd0620a46b9f03b9f913e00e02fca7830685",
-    "telemetry_sha256": "282547b62d122fbb4a0bb9a3430e8810be8afca9305ee0d77380c95e2d47df4a",
+    "telemetry_sha256": "6b7258c57b172fbd11499cd4ed60703b126a6c8e16b459536b6ee7367f99ca5a",
     "warnings": [
-      "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+      "librosa not active in current runtime: deterministic schema 0.1 MIR backend used",
       "Beat This unavailable: optional checkpoint benchmark not run"
     ],
     "widest_stereo": 0.0
@@ -355,16 +355,16 @@
     "mean_stereo_width": 0.0,
     "onsets": 10,
     "pattern": "",
-    "payload_size_bytes": 51063,
-    "real_time_factor": 0.290061,
+    "payload_size_bytes": 51062,
+    "real_time_factor": 0.270534,
     "repeat_similarities": [],
-    "runtime_seconds": 0.58012,
+    "runtime_seconds": 0.541068,
     "section_starts": [],
     "sections": 0,
     "source_sha256": "03ebb23597d1658b7e9599387bba311e7e2440fc67327033a733fb916c88d55b",
-    "telemetry_sha256": "5bedb8c9888cae01f70a0c39efae48610ea08e82714a2bea513991f612ef93b9",
+    "telemetry_sha256": "0c213cdb2eca66fc2fa5933eb1503b18b21e0c9686654d7a2f7d4ad2c5d6127d",
     "warnings": [
-      "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+      "librosa not active in current runtime: deterministic schema 0.1 MIR backend used",
       "Beat This unavailable: optional checkpoint benchmark not run"
     ],
     "widest_stereo": 0.0
@@ -394,16 +394,16 @@
     "mean_stereo_width": 0.0,
     "onsets": 1,
     "pattern": "",
-    "payload_size_bytes": 51038,
-    "real_time_factor": 0.268436,
+    "payload_size_bytes": 51037,
+    "real_time_factor": 0.268813,
     "repeat_similarities": [],
-    "runtime_seconds": 0.536871,
+    "runtime_seconds": 0.537625,
     "section_starts": [],
     "sections": 0,
     "source_sha256": "1c0c9573d3ba326409c68ec6ca986953db36accea34775bbeae6f65eb8037fc7",
-    "telemetry_sha256": "918972afd445a8d0d070330759f548d24a5590362e28d2e5a0eeedc0c11059da",
+    "telemetry_sha256": "cd740087535325a48558e5a05e0c67f101f1f08c50e8c3884cc562089685ea71",
     "warnings": [
-      "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+      "librosa not active in current runtime: deterministic schema 0.1 MIR backend used",
       "Beat This unavailable: optional checkpoint benchmark not run"
     ],
     "widest_stereo": 0.0
@@ -433,16 +433,16 @@
     "mean_stereo_width": 0.322984,
     "onsets": 34,
     "pattern": "",
-    "payload_size_bytes": 177380,
-    "real_time_factor": 0.259986,
+    "payload_size_bytes": 177379,
+    "real_time_factor": 0.255116,
     "repeat_similarities": [],
-    "runtime_seconds": 2.079887,
+    "runtime_seconds": 2.040927,
     "section_starts": [],
     "sections": 0,
     "source_sha256": "9d09564cf06518215e34b95748f57d58ef07b6d9c473d1b5ebb5a845e893a05c",
-    "telemetry_sha256": "e63aac3e0481e7564d63a858235bb5f45bd079f3461471c8c6602df8808f1512",
+    "telemetry_sha256": "5fa0fbc3d5c3c36d7525b34e951de8fd3f29b970aa5d304c8353ef4324219bcd",
     "warnings": [
-      "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+      "librosa not active in current runtime: deterministic schema 0.1 MIR backend used",
       "Beat This unavailable: optional checkpoint benchmark not run"
     ],
     "widest_stereo": 0.501135

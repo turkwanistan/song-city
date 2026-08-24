@@ -13,8 +13,8 @@
       "sha256": "fa6ec326edce3a9b8046fd85d21a4397760c68821f4a0f962ebe82ea1feda6f0"
     },
     "telemetry.json": {
-      "bytes": 3979,
-      "sha256": "5bedb8c9888cae01f70a0c39efae48610ea08e82714a2bea513991f612ef93b9"
+      "bytes": 3978,
+      "sha256": "0c213cdb2eca66fc2fa5933eb1503b18b21e0c9686654d7a2f7d4ad2c5d6127d"
     }
   },
   "integrated_lufs": -11.0,
@@ -110,13 +110,13 @@
     ]
   },
   "onset_count": 10,
-  "payload_size_bytes": 51063,
+  "payload_size_bytes": 51062,
   "quietest_region": {
     "time": 0.0,
     "value": 0.0
   },
-  "real_time_factor": 0.290061,
-  "runtime_seconds": 0.58012,
+  "real_time_factor": 0.270534,
+  "runtime_seconds": 0.541068,
   "schema_version": "0.1",
   "section_count": 0,
   "section_pattern": "",
@@ -138,7 +138,7 @@
     "stereo_width_std": 0.0
   },
   "warnings": [
-    "librosa unavailable in Python 3.12 sandbox: deterministic stdlib MIR backend used",
+    "librosa not active in current runtime: deterministic schema 0.1 MIR backend used",
     "Beat This unavailable: optional checkpoint benchmark not run"
   ],
   "widest_stereo": {
