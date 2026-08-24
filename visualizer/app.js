@@ -18,7 +18,7 @@ const q = quality === 'ultra'
 if (!uiVisible) document.querySelectorAll('.controls,.sections,.title-lockup,.status').forEach(el => el.classList.add('hidden'));
 if (debugEnabled) $('#debug').classList.remove('hidden');
 
-let plan, fixtures, currentItem, media = null, stars = [], system = null;
+let plan, fixtures, currentItem, media = null, stars = [], system = null, reactivityTimeline = null, configurationTimeline = null;
 let time = 0, last = performance.now(), mode = 'director';
 let exploreYaw = 0.72, explorePitch = 0.28, exploreDistance = 78, dragging = false, lastPointer = null;
 let liveState = {};
@@ -48,24 +48,60 @@ function rotX(p, a) { const c = Math.cos(a), s = Math.sin(a); return V(p.x, p.y 
 function rotY(p, a) { const c = Math.cos(a), s = Math.sin(a); return V(p.x * c + p.z * s, p.y, -p.x * s + p.z * c); }
 function rotZ(p, a) { const c = Math.cos(a), s = Math.sin(a); return V(p.x * c - p.y * s, p.x * s + p.y * c, p.z); }
 function rotate(p, x = 0, y = 0, z = 0) { return rotZ(rotY(rotX(p, x), y), z); }
-function angleDelta(a, b) { let d = (b - a + Math.PI) % (Math.PI * 2) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return d; }
 
-function curveAt(t) {
-  const s = plan.curves.samples;
-  if (!s.length) return { energy: 0, pan: 0, width: 0, harmonicity: 0, percussiveness: 0, spectral_motion: 0, onset: 0, bass: 0, brightness: 0, anticipation: 0, next_transition: null, time_to_transition: null };
+function buildReactivityTimeline() {
+  const source = plan.curves.samples;
+  if (!source.length) { reactivityTimeline = []; return; }
+  const keys = ['energy', 'bass', 'brightness', 'width', 'percussiveness', 'harmonicity', 'pan'];
+  const radius = { short: 4, medium: 14, long: 32 };
+  const averaged = (i, r, key) => {
+    let sum = 0, weight = 0;
+    const lo = Math.max(0, i - r), hi = Math.min(source.length - 1, i + r);
+    for (let j = lo; j <= hi; j++) {
+      const d = Math.abs(j - i) / Math.max(1, r);
+      const w = 1 - 0.72 * d;
+      sum += (source[j][key] || 0) * w; weight += w;
+    }
+    return weight ? sum / weight : 0;
+  };
+  reactivityTimeline = source.map((sample, i) => {
+    const item = { t: sample.t };
+    for (const key of keys) {
+      item[key + 'Short'] = averaged(i, radius.short, key);
+      item[key] = averaged(i, radius.medium, key);
+      item[key + 'Long'] = averaged(i, radius.long, key);
+    }
+    return item;
+  });
+  let clock = 0;
+  reactivityTimeline[0].motionClock = 0;
+  for (let i = 1; i < reactivityTimeline.length; i++) {
+    const a = reactivityTimeline[i - 1], b = reactivityTimeline[i];
+    const dt = Math.max(0, b.t - a.t);
+    const speedA = 0.82 + 0.24 * a.energy + 0.08 * a.percussiveness;
+    const speedB = 0.82 + 0.24 * b.energy + 0.08 * b.percussiveness;
+    clock += dt * (speedA + speedB) * 0.5;
+    b.motionClock = clock;
+  }
+}
+function reactivityAt(t) {
+  const s = reactivityTimeline;
+  if (!s || !s.length) return { energy: 0, bass: 0, brightness: 0, width: 0, percussiveness: 0, harmonicity: 0, pan: 0, motionClock: t };
   if (t <= s[0].t) return s[0];
-  if (t >= s.at(-1).t) return s.at(-1);
+  if (t >= s.at(-1).t) {
+    const last = { ...s.at(-1) };
+    last.motionClock += t - last.t;
+    return last;
+  }
   let lo = 0, hi = s.length - 1;
   while (hi - lo > 1) { const m = (lo + hi) >> 1; if (s[m].t <= t) lo = m; else hi = m; }
-  const a = s[lo], b = s[hi], f = clamp((t - a.t) / (b.t - a.t)), n = {};
-  for (const k of ['energy', 'pan', 'width', 'harmonicity', 'percussiveness', 'spectral_motion', 'onset', 'bass', 'brightness', 'anticipation']) n[k] = lerp(a[k], b[k], f);
-  n.next_transition = a.next_transition ?? b.next_transition;
-  n.time_to_transition = a.time_to_transition === null ? b.time_to_transition : a.time_to_transition;
-  return n;
+  const a = s[lo], b = s[hi], f = clamp((t - a.t) / Math.max(1e-6, b.t - a.t));
+  const out = {};
+  for (const key of Object.keys(a)) out[key] = key === 't' ? t : (typeof a[key] === 'number' ? lerp(a[key], b[key], f) : a[key]);
+  return out;
 }
+
 function sectionAt(t) { return plan.sections.find(s => t >= s.start && t < s.end) || plan.sections.at(-1) || null; }
-function sectionIndexAt(t) { return plan.sections.findIndex(s => t >= s.start && t < s.end); }
-function barAt(t) { return plan.bars.find(b => t >= b.start && t < b.end) || plan.bars.at(-1) || null; }
 function eventPulse(events, t, decay) {
   let p = 0;
   for (let i = events.length - 1; i >= 0; i--) {
@@ -80,43 +116,66 @@ function eventPulse(events, t, decay) {
 function motifConfig(id) {
   const m = plan.motifs[id] || plan.motifs[Object.keys(plan.motifs)[0]];
   return {
-    orbitScale: clamp(0.88 + (m.base_spread - 0.75) * 0.14, 0.84, 1.18),
-    planeTilt: clamp(m.plane_tilt * 0.48, -0.36, 0.36),
-    inclinationScale: clamp(0.62 + m.fragility * 0.62, 0.58, 1.28),
-    eccentricity: clamp(0.025 + m.fragility * 0.105, 0.025, 0.15),
-    starScale: clamp(0.9 + m.massiveness * 0.25, 0.9, 1.15),
-    ringStrength: clamp(0.12 + m.fragility * 0.33, 0.12, 0.42),
+    orbitScale: clamp(0.96 + (m.base_spread - 1.0) * 0.07, 0.92, 1.08),
+    planeTilt: clamp(m.plane_tilt * 0.26, -0.18, 0.18),
+    inclinationScale: clamp(0.82 + m.fragility * 0.28, 0.80, 1.12),
+    eccentricity: clamp(0.022 + m.fragility * 0.055, 0.02, 0.09),
+    starScale: clamp(0.96 + m.massiveness * 0.10, 0.96, 1.06),
+    ringStrength: clamp(0.14 + m.fragility * 0.22, 0.14, 0.34),
     articulation: m.articulation,
   };
 }
-function blendConfig(a, b, f) {
-  const out = {};
-  for (const k of Object.keys(a)) out[k] = lerp(a[k], b[k], f);
-  return out;
+function buildConfigurationTimeline() {
+  const source = plan.curves.samples;
+  if (!source.length) { configurationTimeline = []; return; }
+  const keys = ['orbitScale', 'planeTilt', 'inclinationScale', 'eccentricity', 'starScale', 'ringStrength', 'articulation'];
+  const raw = source.map(sample => {
+    const sec = sectionAt(sample.t);
+    const cfg = motifConfig(sec?.motif_id || 'FREE');
+    return { t: sample.t, ...cfg };
+  });
+  const radius = Math.max(18, Math.min(70, Math.round((plan.metadata.duration > 60 ? 5.5 : 2.5) * plan.curves.hz)));
+  configurationTimeline = raw.map((sample, i) => {
+    const out = { t: sample.t };
+    const lo = Math.max(0, i - radius), hi = Math.min(raw.length - 1, i + radius);
+    for (const key of keys) {
+      let sum = 0, weight = 0;
+      for (let j = lo; j <= hi; j++) {
+        const d = Math.abs(j - i) / Math.max(1, radius);
+        const w = (1 - d) ** 2;
+        sum += raw[j][key] * w; weight += w;
+      }
+      out[key] = weight ? sum / weight : sample[key];
+    }
+    return out;
+  });
 }
 function configurationAt(t) {
-  if (!plan.sections.length) return motifConfig('FREE');
-  let idx = sectionIndexAt(t);
-  if (idx < 0) idx = plan.sections.length - 1;
-  const sec = plan.sections[idx];
-  const cur = motifConfig(sec.motif_id);
-  if (idx <= 0) return cur;
-  const prev = motifConfig(plan.sections[idx - 1].motif_id);
-  const blendWindow = Math.min(7.0, Math.max(3.5, (sec.end - sec.start) * 0.28));
-  const f = smooth((t - sec.start) / blendWindow);
-  return blendConfig(prev, cur, f);
+  const s = configurationTimeline;
+  if (!s || !s.length) return motifConfig(plan.sections.length ? (sectionAt(t)?.motif_id || plan.sections[0].motif_id) : 'FREE');
+  if (t <= s[0].t) return s[0];
+  if (t >= s.at(-1).t) return s.at(-1);
+  let lo = 0, hi = s.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (s[m].t <= t) lo = m; else hi = m; }
+  const a = s[lo], b = s[hi], f = clamp((t - a.t) / Math.max(1e-6, b.t - a.t));
+  const out = {};
+  for (const key of Object.keys(a)) if (key !== 't') out[key] = lerp(a[key], b[key], f);
+  return out;
 }
 
 function spectacleAt(t) {
-  let best = { anticipation: 0, release: 0, strength: 0, event: null, index: -1 };
+  let best = { anticipation: 0, tension: 0, release: 0, strength: 0, event: null, index: -1 };
   plan.events.transitions.forEach((event, index) => {
     const dt = t - event.time;
-    const strong = event.kind === 'collapse-release' ? 1 : 0.52;
-    let anticipation = 0, release = 0;
-    if (dt >= -7 && dt < 0) anticipation = smooth((dt + 7) / 7) * event.novelty * strong;
-    if (dt >= 0 && dt < 5.5) release = Math.exp(-dt / 2.2) * event.novelty * strong;
-    const score = Math.max(anticipation, release);
-    if (score > Math.max(best.anticipation, best.release)) best = { anticipation, release, strength: event.novelty * strong, event, index };
+    const strong = event.kind === 'collapse-release' ? 1 : 0.48;
+    const strength = event.novelty * strong;
+    let anticipation = 0, tension = 0, release = 0;
+    if (dt >= -8 && dt < 0) anticipation = smooth((dt + 8) / 8) * strength;
+    if (dt >= -8 && dt < 0) tension = anticipation;
+    if (dt >= 0 && dt < 4) tension = Math.exp(-dt / 0.9) * strength;
+    if (dt >= 0 && dt < 6.5) release = (1 - Math.exp(-dt / 0.55)) * Math.exp(-dt / 2.6) * strength;
+    const score = Math.max(anticipation, tension, release);
+    if (score > Math.max(best.anticipation, best.tension, best.release)) best = { anticipation, tension, release, strength, event, index };
   });
   return best;
 }
@@ -145,37 +204,31 @@ function buildSystem() {
 }
 
 function dynamicState(t) {
-  const c = curveAt(t), b = barAt(t), cfg = configurationAt(t), spectacle = spectacleAt(t);
-  const pressure = b?.pressure ?? c.energy * 0.65;
-  const beat = Math.max(eventPulse(plan.events.beats, t, 0.20), eventPulse(plan.events.onsets, t, 0.10) * 0.35);
-  const resonance = Math.max(spectacle.anticipation, spectacle.release * 0.72);
-  const orbitCompression = 1 - pressure * 0.09 - spectacle.anticipation * 0.08 + spectacle.release * 0.13;
-  const planeAlignment = 1 - spectacle.anticipation * 0.86 - pressure * 0.08;
-  return { c, b, cfg, spectacle, pressure, beat, resonance, orbitCompression, planeAlignment };
+  const music = reactivityAt(t), cfg = configurationAt(t), spectacle = spectacleAt(t);
+  const pressure = clamp(0.48 * music.energy + 0.34 * music.bass + 0.18 * music.percussiveness);
+  const beat = Math.max(eventPulse(plan.events.beats, t, 0.22), eventPulse(plan.events.onsets, t, 0.11) * 0.28);
+  const orbitCompression = 1 - 0.13 * music.energy - 0.06 * music.bass - 0.08 * spectacle.tension + 0.10 * spectacle.release;
+  const orbitBreath = 1 + 0.10 * music.width + 0.035 * music.brightness;
+  const planeAlignment = clamp((0.72 + music.width * 0.48) * (1 - spectacle.tension * 0.52), 0.38, 1.28);
+  const glow = clamp(0.18 + 0.52 * music.energy + 0.30 * music.brightness);
+  return { music, cfg, spectacle, pressure, beat, orbitCompression, orbitBreath, planeAlignment, glow };
 }
 
 function planetPosition(planet, index, t, ds) {
-  const count = system.planets.length;
-  const natural = planet.phase + t * planet.rate * (0.93 + ds.pressure * 0.22);
-  const alignmentTarget = 0.35 + index * (Math.PI * 2 / count);
-  const aligned = natural + angleDelta(natural, alignmentTarget) * clamp(ds.resonance * 0.9);
-  const focus = ds.spectacle.index >= 0 ? ds.spectacle.index % count : -1;
-  const sling = focus === index ? 1 + ds.spectacle.release * 0.22 : 1;
-  const r = planet.orbit * ds.cfg.orbitScale * ds.orbitCompression * sling;
-  const ecc = clamp(planet.eccentricity + ds.cfg.eccentricity * 0.45, 0.02, 0.16);
-  let p = V(Math.cos(aligned) * r * (1 + ecc), 0, Math.sin(aligned) * r * (1 - ecc));
+  const angle = planet.phase + planet.rate * ds.music.motionClock;
+  const r = planet.orbit * ds.cfg.orbitScale * ds.orbitCompression * ds.orbitBreath;
+  const ecc = clamp(planet.eccentricity + ds.cfg.eccentricity * 0.35 + ds.music.brightness * 0.025, 0.015, 0.15);
+  let p = V(Math.cos(angle) * r * (1 + ecc), 0, Math.sin(angle) * r * (1 - ecc));
   const inc = planet.inclination * ds.cfg.inclinationScale * ds.planeAlignment;
-  p = rotate(p, inc, 0, ds.cfg.planeTilt * ds.planeAlignment);
+  p = rotate(p, inc, 0, ds.cfg.planeTilt * (0.72 + ds.music.width * 0.28));
   return p;
 }
 function orbitPoint(planet, index, a, ds) {
-  const focus = ds.spectacle.index >= 0 ? ds.spectacle.index % system.planets.length : -1;
-  const sling = focus === index ? 1 + ds.spectacle.release * 0.22 : 1;
-  const r = planet.orbit * ds.cfg.orbitScale * ds.orbitCompression * sling;
-  const ecc = clamp(planet.eccentricity + ds.cfg.eccentricity * 0.45, 0.02, 0.16);
+  const r = planet.orbit * ds.cfg.orbitScale * ds.orbitCompression * ds.orbitBreath;
+  const ecc = clamp(planet.eccentricity + ds.cfg.eccentricity * 0.35 + ds.music.brightness * 0.025, 0.015, 0.15);
   let p = V(Math.cos(a) * r * (1 + ecc), 0, Math.sin(a) * r * (1 - ecc));
   const inc = planet.inclination * ds.cfg.inclinationScale * ds.planeAlignment;
-  return rotate(p, inc, 0, ds.cfg.planeTilt * ds.planeAlignment);
+  return rotate(p, inc, 0, ds.cfg.planeTilt * (0.72 + ds.music.width * 0.28));
 }
 
 function cameraAt(t, ds, followPoint = null) {
@@ -185,14 +238,14 @@ function cameraAt(t, ds, followPoint = null) {
     return { pos: V(exploreDistance * cp * cy, exploreDistance * sp, exploreDistance * cp * sy), target: V(0, 0, 0), fov: 45 };
   }
   const progress = t / plan.metadata.duration;
-  const finalPull = progress > 0.965 ? smooth((progress - 0.965) / 0.035) : 0;
-  const angle = 0.72 + t * 0.0165;
-  const distance = 74 + finalPull * 16;
-  const height = 25 + Math.sin(t * 0.006) * 4 + finalPull * 8;
+  const finalPull = progress > 0.975 ? smooth((progress - 0.975) / 0.025) : 0;
+  const angle = 0.78 + t * 0.0038;
+  const distance = 80 + finalPull * 10;
+  const height = 24 + finalPull * 5;
   return {
     pos: V(Math.cos(angle) * distance, height, Math.sin(angle) * distance),
-    target: V(ds.c.pan * (1.5 + ds.c.width * 2.5), 0, 0),
-    fov: 44 + finalPull * 2,
+    target: V(0, 0, 0),
+    fov: 44 + finalPull,
   };
 }
 function makeProjector(cam) {
@@ -208,24 +261,42 @@ function makeProjector(cam) {
 
 function rgba(rgb, a) {
   if (grayscale) { const g = Math.round(rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11); return `rgba(${g},${g},${g},${a})`; }
-  return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+  return `rgba(${Math.round(rgb[0])},${Math.round(rgb[1])},${Math.round(rgb[2])},${a})`;
 }
-const pale = [202, 215, 255], violet = [181, 166, 246], blue = [103, 137, 213], white = [241, 244, 255], warm = [226, 217, 190];
+function mixRGB(a, b, t) { t = clamp(t); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+function scaleRGB(a, scale) { return [clamp(a[0] * scale, 0, 255), clamp(a[1] * scale, 0, 255), clamp(a[2] * scale, 0, 255)]; }
+const pale = [202, 215, 255], violet = [181, 166, 246], blue = [103, 137, 213], white = [241, 244, 255];
+const warm = [255, 166, 78], deepWarm = [205, 74, 48], cool = [144, 202, 255], cyan = [105, 220, 225];
+const planetPalette = [[92, 135, 215], [202, 119, 85], [139, 112, 205], [92, 177, 170], [188, 154, 91], [101, 151, 190]];
+function colorDrive(ds) { return clamp(0.05 + 0.60 * ds.music.brightness + 0.45 * ds.music.width + 0.45 * (1 - ds.music.bass)); }
+function starColor(ds) {
+  const spectral = colorDrive(ds);
+  return mixRGB(mixRGB(deepWarm, warm, 0.60 + ds.music.energy * 0.30), cool, spectral);
+}
+function orbitColor(ds, index) {
+  const base = planetPalette[index % planetPalette.length];
+  const spectral = colorDrive(ds);
+  const luminous = mixRGB(base, spectral > 0.48 ? cyan : warm, 0.12 + spectral * 0.42);
+  return mixRGB(luminous, white, ds.music.energy * 0.12);
+}
 
 function drawAmbient(ds) {
   const w = canvas.clientWidth, h = canvas.clientHeight;
+  const tint = mixRGB([10, 7, 14], [6, 15, 27], ds.music.brightness);
+  const activeTint = mixRGB(tint, scaleRGB(starColor(ds), 0.20), ds.music.energy * 0.38);
   const g = ctx.createRadialGradient(w * 0.50, h * 0.48, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-  g.addColorStop(0, rgba([7, 9, 18], 0.46 + ds.c.energy * 0.04));
-  g.addColorStop(0.56, rgba([2, 3, 9], 0.92));
+  g.addColorStop(0, rgba(activeTint, 0.48 + ds.music.energy * 0.10));
+  g.addColorStop(0.48, rgba([3, 4, 11], 0.91));
   g.addColorStop(1, 'rgb(1,1,5)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 }
-function drawStars(projector) {
+function drawStars(projector, ds) {
   ctx.save();
+  const starTint = mixRGB(pale, cool, ds.music.brightness * 0.4);
   for (const s of stars) {
     const p = projector(s.p); if (!p || p.z > 190) continue;
-    const a = s.a * clamp(1 - p.z / 210, 0.08, 1);
-    ctx.fillStyle = rgba(pale, a);
+    const a = s.a * clamp(1 - p.z / 210, 0.08, 1) * (0.82 + ds.music.brightness * 0.24);
+    ctx.fillStyle = rgba(starTint, a);
     const r = Math.max(0.35, s.r * p.scale * 0.075);
     ctx.fillRect(p.x, p.y, r, r);
   }
@@ -239,11 +310,16 @@ function drawOrbit(planet, index, projector, ds) {
     const p = projector(wp); if (!p) { started = false; continue; }
     if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
   }
-  ctx.strokeStyle = rgba(index % 2 ? violet : blue, 0.13 + ds.spectacle.anticipation * 0.10);
-  ctx.lineWidth = 0.8;
-  ctx.stroke();
+  const color = orbitColor(ds, index);
+  const alpha = 0.10 + ds.music.energy * 0.19 + ds.music.brightness * 0.15 + ds.spectacle.anticipation * 0.07;
+  ctx.save();
+  ctx.strokeStyle = rgba(color, alpha);
+  ctx.lineWidth = 0.65 + ds.music.percussiveness * 0.48;
+  ctx.shadowBlur = 4 + ds.glow * 9;
+  ctx.shadowColor = rgba(color, 0.14 + ds.glow * 0.20);
+  ctx.stroke(); ctx.restore();
 }
-function drawRing(world, radius, tilt, projector, alpha) {
+function drawRing(world, radius, tilt, projector, alpha, color = pale) {
   const pts = [];
   for (let i = 0; i <= 72; i++) {
     const a = i / 72 * Math.PI * 2;
@@ -254,47 +330,84 @@ function drawRing(world, radius, tilt, projector, alpha) {
     const p = projector(wp); if (!p) { started = false; continue; }
     if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
   }
-  ctx.strokeStyle = rgba(pale, alpha); ctx.lineWidth = 0.7; ctx.stroke();
+  ctx.strokeStyle = rgba(color, alpha); ctx.lineWidth = 0.7; ctx.stroke();
+}
+function drawMusicField(projector, ds) {
+  const color = starColor(ds);
+  const energy = ds.music.energy, bright = ds.music.brightness, beat = ds.beat;
+  for (let layer = 0; layer < 3; layer++) {
+    const r = system.starRadius * (2.15 + layer * 0.72 + energy * (0.35 + layer * 0.08));
+    const pts = [];
+    for (let i = 0; i <= 84; i++) {
+      const a = i / 84 * Math.PI * 2;
+      pts.push(rotate(V(Math.cos(a) * r, 0, Math.sin(a) * r), 0.32 + layer * 0.08, 0, ds.cfg.planeTilt * 0.35));
+    }
+    ctx.beginPath(); let started = false;
+    for (const wp of pts) {
+      const p = projector(wp); if (!p) { started = false; continue; }
+      if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+    }
+    ctx.strokeStyle = rgba(mixRGB(color, cool, bright * 0.35), 0.025 + energy * (0.055 + layer * 0.012) + bright * 0.025);
+    ctx.lineWidth = 0.55; ctx.stroke();
+  }
+  if (beat > 0.04) {
+    const p = projector(V(0, 0, 0));
+    if (p) {
+      const r = system.starRadius * p.scale * (1.25 + beat * 1.1);
+      ctx.strokeStyle = rgba(mixRGB(color, white, 0.42), beat * 0.15);
+      ctx.lineWidth = 0.8 + beat * 0.9;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
 }
 function drawStar(projector, ds) {
   const p = projector(V(0, 0, 0)); if (!p) return;
-  const radius = system.starRadius * ds.cfg.starScale * (1 + ds.beat * 0.012 + ds.spectacle.release * 0.12) * p.scale;
-  const corona = radius * (1.8 + ds.spectacle.release * 0.8);
+  const color = starColor(ds);
+  const bassSwell = 1 + ds.music.bass * 0.13;
+  const energySwell = 1 + ds.music.energy * 0.055;
+  const radius = system.starRadius * ds.cfg.starScale * bassSwell * energySwell * (1 + ds.beat * 0.018 + ds.spectacle.release * 0.10) * p.scale;
+  const corona = radius * (1.9 + ds.music.energy * 0.85 + ds.music.brightness * 0.48 + ds.spectacle.release * 0.55);
   ctx.save();
-  let g = ctx.createRadialGradient(p.x, p.y, radius * 0.2, p.x, p.y, corona);
-  g.addColorStop(0, rgba(warm, 0.42 + ds.spectacle.release * 0.35));
-  g.addColorStop(0.2, rgba(pale, 0.17 + ds.spectacle.release * 0.23));
-  g.addColorStop(1, rgba(violet, 0));
+  let g = ctx.createRadialGradient(p.x, p.y, radius * 0.16, p.x, p.y, corona);
+  g.addColorStop(0, rgba(color, 0.34 + ds.music.energy * 0.34 + ds.spectacle.release * 0.22));
+  g.addColorStop(0.18, rgba(mixRGB(color, white, ds.music.brightness * 0.45), 0.13 + ds.music.energy * 0.16));
+  g.addColorStop(0.54, rgba(color, 0.025 + ds.music.energy * 0.05));
+  g.addColorStop(1, rgba(color, 0));
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, corona, 0, Math.PI * 2); ctx.fill();
-  g = ctx.createRadialGradient(p.x - radius * 0.25, p.y - radius * 0.27, radius * 0.05, p.x, p.y, radius);
-  g.addColorStop(0, rgba(white, 0.98));
-  g.addColorStop(0.28, rgba(warm, 0.95));
-  g.addColorStop(0.72, rgba([123, 128, 156], 0.88));
-  g.addColorStop(1, rgba([25, 28, 42], 0.96));
-  ctx.fillStyle = g; ctx.shadowBlur = 20 + ds.spectacle.release * 28; ctx.shadowColor = rgba(pale, 0.35 + ds.spectacle.release * 0.4);
+  const coreHighlight = mixRGB(color, white, 0.42 + ds.music.brightness * 0.40);
+  g = ctx.createRadialGradient(p.x - radius * 0.28, p.y - radius * 0.30, radius * 0.04, p.x, p.y, radius);
+  g.addColorStop(0, rgba(coreHighlight, 1));
+  g.addColorStop(0.25, rgba(color, 0.98));
+  g.addColorStop(0.72, rgba(scaleRGB(color, 0.48), 0.95));
+  g.addColorStop(1, rgba([20, 18, 25], 0.98));
+  ctx.fillStyle = g; ctx.shadowBlur = 18 + ds.glow * 28; ctx.shadowColor = rgba(color, 0.32 + ds.glow * 0.42);
   ctx.beginPath(); ctx.arc(p.x, p.y, radius, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
 function drawPlanetSprite(item, projector, ds) {
   const p = projector(item.world); if (!p) return;
-  const r = Math.max(1.5, item.planet.radius * p.scale);
+  const r = Math.max(1.5, item.planet.radius * p.scale * (1 + ds.music.bass * 0.025));
+  const base = planetPalette[item.index % planetPalette.length];
+  const spectral = colorDrive(ds);
+  const reactive = mixRGB(base, spectral > 0.48 ? cool : warm, 0.08 + spectral * 0.34 + ds.music.energy * 0.08);
+  const highlight = mixRGB(reactive, white, 0.34 + ds.music.brightness * 0.34);
   ctx.save();
   const g = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.35, r * 0.05, p.x, p.y, r);
-  const hi = Math.round(185 * item.planet.shade);
-  g.addColorStop(0, rgba([hi, hi + 8, Math.min(255, hi + 25)], 0.88));
-  g.addColorStop(0.22, rgba([68, 76, 103], 0.92));
-  g.addColorStop(0.68, rgba([14, 17, 28], 0.98));
+  g.addColorStop(0, rgba(highlight, 0.96));
+  g.addColorStop(0.24, rgba(reactive, 0.94));
+  g.addColorStop(0.70, rgba(scaleRGB(reactive, 0.24), 0.98));
   g.addColorStop(1, rgba([2, 3, 8], 1));
-  ctx.fillStyle = g; ctx.shadowBlur = 8; ctx.shadowColor = rgba(pale, 0.18);
+  ctx.fillStyle = g; ctx.shadowBlur = 5 + ds.glow * 13; ctx.shadowColor = rgba(reactive, 0.13 + ds.glow * 0.30);
   ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = rgba(pale, 0.12); ctx.lineWidth = 0.6; ctx.stroke();
+  ctx.strokeStyle = rgba(highlight, 0.09 + ds.music.brightness * 0.16); ctx.lineWidth = 0.65; ctx.stroke();
   ctx.restore();
-  if (item.planet.ringed) drawRing(item.world, item.planet.radius * 2.0, item.planet.inclination * 1.4 + 0.28, projector, ds.cfg.ringStrength * 0.65);
+  if (item.planet.ringed) drawRing(item.world, item.planet.radius * (2.0 + ds.music.width * 0.20), item.planet.inclination * 1.4 + 0.28, projector, ds.cfg.ringStrength * (0.45 + ds.music.brightness * 0.55), reactive);
 }
 function drawSpectacle(projector, ds) {
   if (!ds.spectacle.event || ds.spectacle.release < 0.03) return;
   const release = ds.spectacle.release;
   const elapsed = Math.max(0, time - ds.spectacle.event.time);
+  const color = mixRGB(starColor(ds), white, 0.38);
   for (let layer = 0; layer < 2; layer++) {
     const radius = 9 + elapsed * 13 + layer * 2.4;
     const pts = [];
@@ -307,8 +420,8 @@ function drawSpectacle(projector, ds) {
       const p = projector(wp); if (!p) { started = false; continue; }
       if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
     }
-    ctx.strokeStyle = rgba(layer ? violet : white, release * (0.28 - layer * 0.07));
-    ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.strokeStyle = rgba(layer ? violet : color, release * (0.25 - layer * 0.06));
+    ctx.lineWidth = 1.15; ctx.stroke();
   }
 }
 
@@ -317,8 +430,9 @@ function render(t) {
   const positions = system.planets.map((planet, index) => ({ planet, world: planetPosition(planet, index, t, ds), index }));
   const followPoint = positions.at(-1)?.world || V(0, 0, 0);
   const cam = cameraAt(t, ds, followPoint), projector = makeProjector(cam);
-  drawAmbient(ds); drawStars(projector);
+  drawAmbient(ds); drawStars(projector, ds);
   for (const item of positions) drawOrbit(item.planet, item.index, projector, ds);
+  drawMusicField(projector, ds);
   drawSpectacle(projector, ds);
   const sprites = positions.map(item => ({ ...item, kind: 'planet', p: projector(item.world) })).filter(item => item.p);
   const starProjection = projector(V(0, 0, 0));
@@ -336,8 +450,14 @@ function render(t) {
     repeat: sec?.repeat || false,
     persistent_body_ids: ['star', ...system.planets.map(p => p.id)],
     visible_bodies: system.planets.length + 1,
+    planet_1_position: positions[0] ? [positions[0].world.x, positions[0].world.y, positions[0].world.z].map(v => +v.toFixed(3)) : null,
     pressure: +ds.pressure.toFixed(3),
-    orbit_scale: +ds.cfg.orbitScale.toFixed(3),
+    energy: +ds.music.energy.toFixed(3),
+    bass: +ds.music.bass.toFixed(3),
+    brightness: +ds.music.brightness.toFixed(3),
+    stereo_width: +ds.music.width.toFixed(3),
+    color_drive: +colorDrive(ds).toFixed(3),
+    orbit_scale: +(ds.cfg.orbitScale * ds.orbitCompression * ds.orbitBreath).toFixed(3),
     plane_tilt: +ds.cfg.planeTilt.toFixed(3),
     anticipation: +ds.spectacle.anticipation.toFixed(3),
     release: +ds.spectacle.release.toFixed(3),
@@ -412,7 +532,7 @@ async function boot() {
     media.addEventListener('ended', () => { time = plan.metadata.duration; paused = true; updateQuery(); });
     media.addEventListener('loadedmetadata', () => { if (Number.isFinite(time)) media.currentTime = time; });
   }
-  system = buildSystem(); buildStars(); rebuildSections(); resize();
+  buildReactivityTimeline(); buildConfigurationTimeline(); system = buildSystem(); buildStars(); rebuildSections(); resize();
   $('#status').textContent = (currentItem.real ? 'REAL TRACK • ' : '') + `${system.planets.length + 1} PERSISTENT BODIES`;
   if (media && params.get('paused') === '0') paused = true;
   window.__BALLET_READY__ = true; last = performance.now(); requestAnimationFrame(frame);

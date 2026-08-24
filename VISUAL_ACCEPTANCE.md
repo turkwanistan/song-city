@@ -57,3 +57,28 @@ These gates protect causal correctness. They do **not** substitute for human jud
 The approved plan preferred Vite + TypeScript + Three.js. Mediated npm package fetch succeeded, but the isolated project sandbox's read-only npm cache mount did not expose the new entries to offline installation. The implementation therefore remains a dependency-free Canvas 2D projected-3D renderer rather than bypassing MCP network isolation.
 
 The scene-plan contract remains renderer-independent, so a future Three.js/WebGL renderer can replace Canvas without changing telemetry semantics.
+
+
+## Continuous reactive persistent-system refinement
+
+After human review, the persistent-system concept was retained but its motion/reactivity model was replaced. The rejected behavior was bar-snapped orbital parameters, telemetry-driven camera targeting, and event alignment that visibly repositioned planets.
+
+Current rules:
+
+- Director camera is independent of music telemetry: fixed target at the system origin, fixed distance through normal playback, and an extremely slow observational azimuth drift.
+- Planet phase is driven by a deterministic integrated motion clock built from smoothed music energy/percussion, so speed can evolve without phase jumps or catch-up motion.
+- Dense telemetry is smoothed into short/medium/long windows before visible geometry uses it.
+- Section/motif identity remains deterministic but only biases orbital geometry slowly over roughly 8–14 seconds; it no longer dominates the visual state.
+- energy continuously compresses/relaxes orbits and strengthens system glow;
+- bass continuously strengthens the gravity well and swells/warms the central star;
+- brightness and spectral openness shift the palette toward cooler luminous tones and increase orbital/planet light;
+- stereo width opens the orbital planes and spatial breathing;
+- percussion changes orbit articulation/speed gently and beat/onset events produce only coherent star-centered pulses;
+- major structural events build tension by gradually compressing/aliging orbital planes and release through smooth expansion/corona/shock geometry, never planet teleportation.
+
+Browser evidence on Bob Moses:
+
+- transition continuity at `166.35s -> 166.45s`: Director camera distance `83.52 -> 83.52`; planet-1 `[-10.449,0.107,-4.584] -> [-10.473,0.137,-4.549]` (~0.05 world-unit movement); composite orbit scale `0.899 -> 0.900`.
+- continuous musical contrast away from transitions: at `20s`, smoothed energy/bass/width drive a tight warm state (`color_drive ~0.081`, orbit scale `~0.835`); at `160s`, lower bass and wider stereo produce a more open/cool state (`color_drive ~0.588`, orbit scale `~0.922`).
+
+The acceptance goal is perceptual: the viewer should be able to watch an ordinary 20–30 second passage and see the music continuously affecting the same understandable solar system even when no major structural event occurs.
