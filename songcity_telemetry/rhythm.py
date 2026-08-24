@@ -173,7 +173,13 @@ def _bar_phase(beats: list[dict[str, Any]], beats_per_bar: int) -> int:
     for phase in range(beats_per_bar):
         vals = [float(beats[i]["strength"]) for i in range(phase, len(beats), beats_per_bar)]
         scores.append(_mean(vals))
-    return max(range(beats_per_bar), key=scores.__getitem__)
+    best = max(range(beats_per_bar), key=scores.__getitem__)
+    ranked = sorted(scores, reverse=True)
+    # Only shift the default phase when a repeated accent pattern clearly wins.
+    # This prevents a single structural transition from impersonating a downbeat.
+    if len(ranked) > 1 and ranked[0] > ranked[1] * 1.25 + 1e-9:
+        return best
+    return 0
 
 
 def _frame_slice(frames: dict[str, Any], start: float, end: float) -> list[int]:
