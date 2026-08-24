@@ -1,0 +1,152 @@
+{
+  "fixtures": [
+    {
+      "channels": 1,
+      "name": "silence",
+      "sample_rate": 22050,
+      "sha256": "5ba66f0b9a8dd400b3037d65e5febd0620a46b9f03b9f913e00e02fca7830685",
+      "truth": {
+        "duration": 2.0,
+        "kind": "silence"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "sine_60hz",
+      "sample_rate": 22050,
+      "sha256": "03ebb23597d1658b7e9599387bba311e7e2440fc67327033a733fb916c88d55b",
+      "truth": {
+        "dominant_band": "bass",
+        "frequency_hz": 60.0,
+        "kind": "tone"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "sine_8khz",
+      "sample_rate": 22050,
+      "sha256": "1c0c9573d3ba326409c68ec6ca986953db36accea34775bbeae6f65eb8037fc7",
+      "truth": {
+        "dominant_band": "air",
+        "frequency_hz": 8000.0,
+        "kind": "tone"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "amplitude_ramp",
+      "sample_rate": 22050,
+      "sha256": "2dd37b60800726f2cccee2b12ef16ee5d40cef52956bfe0cb60c3f1aa9f2d7f0",
+      "truth": {
+        "duration": 4.0,
+        "energy_direction": "increasing",
+        "kind": "ramp"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "click_120",
+      "sample_rate": 22050,
+      "sha256": "392ae4a4730806f784561402732d337de46afcba2d05946c59e809329c20f56d",
+      "truth": {
+        "beat_period": 0.5,
+        "bpm": 120.0,
+        "kind": "click"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "accented_4_4",
+      "sample_rate": 22050,
+      "sha256": "20fe734224b3a91a36240c3cb2f81f7bc9a0c88d7eb8368997f3332e402600ff",
+      "truth": {
+        "beats_per_bar": 4,
+        "bpm": 120.0,
+        "downbeat_period": 2.0,
+        "kind": "meter"
+      }
+    },
+    {
+      "channels": 2,
+      "name": "stereo_motion",
+      "sample_rate": 22050,
+      "sha256": "9d09564cf06518215e34b95748f57d58ef07b6d9c473d1b5ebb5a845e893a05c",
+      "truth": {
+        "kind": "stereo",
+        "segments": {
+          "center": [
+            2,
+            4
+          ],
+          "left": [
+            0,
+            2
+          ],
+          "right": [
+            4,
+            6
+          ],
+          "widening": [
+            6,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "channels": 1,
+      "name": "harmonic_impulses",
+      "sample_rate": 22050,
+      "sha256": "f58696b480e22ab7acfc4a0435d2b80d008c2b3d0dd7f39f56f7c6a3a481431c",
+      "truth": {
+        "harmonic_hz": [
+          220,
+          440
+        ],
+        "impulse_bpm": 120.0,
+        "kind": "hpss"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "abab",
+      "sample_rate": 22050,
+      "sha256": "102f76e57fb5298fa1f5bb7f6cb300510ebe5d9c774cf0251551d37c0d3c113a",
+      "truth": {
+        "boundaries": [
+          4.0,
+          8.0,
+          12.0
+        ],
+        "bpm": 120.0,
+        "kind": "structure",
+        "pattern": "A-B-A-B"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "gradual_buildup",
+      "sample_rate": 22050,
+      "sha256": "f9dfb8b140a409f28259703d0591e2d01e75999de777c874828d25d6ecbaca01",
+      "truth": {
+        "duration": 8.0,
+        "energy_direction": "increasing",
+        "kind": "buildup"
+      }
+    },
+    {
+      "channels": 1,
+      "name": "hard_transition",
+      "sample_rate": 22050,
+      "sha256": "daa57ad1dc771137b70e503a13bce232a1f58d5acce695a6000fca20b85c7202",
+      "truth": {
+        "boundary": 4.0,
+        "from": "bass",
+        "kind": "transition",
+        "to": "treble"
+      }
+    }
+  ],
+  "generator_version": 1,
+  "sample_rate": 22050
+}
