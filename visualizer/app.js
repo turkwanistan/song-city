@@ -8,86 +8,425 @@ let paused = params.get('paused') !== '0';
 const debugEnabled = params.get('debug') === '1';
 const uiVisible = params.get('ui') !== '0';
 const grayscale = params.get('grayscale') === '1';
-const quality = ['high','ultra'].includes(params.get('quality')) ? params.get('quality') : 'accept';
-const q = quality === 'ultra' ? { dpr: Math.min(devicePixelRatio,2), dust: 1500, orbitSteps: 160 } : quality === 'high' ? { dpr: Math.min(devicePixelRatio,1.5), dust: 900, orbitSteps: 128 } : { dpr: 1, dust: 420, orbitSteps: 88 };
+const quality = ['high', 'ultra'].includes(params.get('quality')) ? params.get('quality') : 'accept';
+const q = quality === 'ultra'
+  ? { dpr: Math.min(devicePixelRatio, 2), dust: 1050, orbitSteps: 150 }
+  : quality === 'high'
+    ? { dpr: Math.min(devicePixelRatio, 1.5), dust: 700, orbitSteps: 120 }
+    : { dpr: 1, dust: 320, orbitSteps: 84 };
 
 if (!uiVisible) document.querySelectorAll('.controls,.sections,.title-lockup,.status').forEach(el => el.classList.add('hidden'));
 if (debugEnabled) $('#debug').classList.remove('hidden');
 
-let plan, fixtures, currentItem, media = null, stars = [], time = 0, last = performance.now(), mode = 'director';
-let exploreYaw = 0.7, explorePitch = 0.25, exploreDistance = 58, dragging = false, lastPointer = null;
+let plan, fixtures, currentItem, media = null, stars = [], system = null;
+let time = 0, last = performance.now(), mode = 'director';
+let exploreYaw = 0.72, explorePitch = 0.28, exploreDistance = 78, dragging = false, lastPointer = null;
 let liveState = {};
 
 class Rng {
-  constructor(text) { let h=2166136261; for (const ch of text) h=Math.imul(h^ch.charCodeAt(0),16777619); this.s=h>>>0||1; }
-  next(){this.s^=this.s<<13;this.s^=this.s>>>17;this.s^=this.s<<5;return (this.s>>>0)/4294967296}
-  range(a,b){return a+(b-a)*this.next()}
+  constructor(text) {
+    let h = 2166136261;
+    for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    this.s = h >>> 0 || 1;
+  }
+  next() { this.s ^= this.s << 13; this.s ^= this.s >>> 17; this.s ^= this.s << 5; return (this.s >>> 0) / 4294967296; }
+  range(a, b) { return a + (b - a) * this.next(); }
 }
-const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-const lerp=(a,b,t)=>a+(b-a)*t;
-const ease=(t)=>t*t*(3-2*t);
-const V=(x=0,y=0,z=0)=>({x,y,z});
-const add=(a,b)=>V(a.x+b.x,a.y+b.y,a.z+b.z);
-const sub=(a,b)=>V(a.x-b.x,a.y-b.y,a.z-b.z);
-const mul=(a,s)=>V(a.x*s,a.y*s,a.z*s);
-const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
-const cross=(a,b)=>V(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);
-const len=(a)=>Math.hypot(a.x,a.y,a.z)||1;
-const norm=(a)=>mul(a,1/len(a));
-function rotX(p,a){const c=Math.cos(a),s=Math.sin(a);return V(p.x,p.y*c-p.z*s,p.y*s+p.z*c)}
-function rotY(p,a){const c=Math.cos(a),s=Math.sin(a);return V(p.x*c+p.z*s,p.y,-p.x*s+p.z*c)}
-function rotZ(p,a){const c=Math.cos(a),s=Math.sin(a);return V(p.x*c-p.y*s,p.x*s+p.y*c,p.z)}
-function rotate(p,x=0,y=0,z=0){return rotZ(rotY(rotX(p,x),y),z)}
 
-function curveAt(t){const s=plan.curves.samples;if(!s.length)return{energy:0,pan:0,width:0,harmonicity:0,percussiveness:0,spectral_motion:0,onset:0,bass:0,brightness:0,anticipation:0,next_transition:null,time_to_transition:null};if(t<=s[0].t)return s[0];if(t>=s.at(-1).t)return s.at(-1);let lo=0,hi=s.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(s[m].t<=t)lo=m;else hi=m}const a=s[lo],b=s[hi],f=clamp((t-a.t)/(b.t-a.t));const n={};for(const k of ['energy','pan','width','harmonicity','percussiveness','spectral_motion','onset','bass','brightness','anticipation'])n[k]=lerp(a[k],b[k],f);n.next_transition=a.next_transition??b.next_transition;n.time_to_transition=a.time_to_transition===null?b.time_to_transition:a.time_to_transition;return n}
-function sectionAt(t){return plan.sections.find(s=>t>=s.start&&t<s.end)||plan.sections.at(-1)||null}
-function barAt(t){return plan.bars.find(b=>t>=b.start&&t<b.end)||plan.bars.at(-1)||null}
-function eventPulse(events,t,decay){let p=0;for(let i=events.length-1;i>=0;i--){const dt=t-events[i].time;if(dt<0)continue;if(dt>decay*5)break;p=Math.max(p,events[i].strength*Math.exp(-dt/decay))}return p}
-function activeMotifId(t){return sectionAt(t)?.motif_id || 'FREE'}
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+const V = (x = 0, y = 0, z = 0) => ({ x, y, z });
+const add = (a, b) => V(a.x + b.x, a.y + b.y, a.z + b.z);
+const sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z);
+const mul = (a, s) => V(a.x * s, a.y * s, a.z * s);
+const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+const cross = (a, b) => V(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+const len = (a) => Math.hypot(a.x, a.y, a.z) || 1;
+const norm = (a) => mul(a, 1 / len(a));
+function rotX(p, a) { const c = Math.cos(a), s = Math.sin(a); return V(p.x, p.y * c - p.z * s, p.y * s + p.z * c); }
+function rotY(p, a) { const c = Math.cos(a), s = Math.sin(a); return V(p.x * c + p.z * s, p.y, -p.x * s + p.z * c); }
+function rotZ(p, a) { const c = Math.cos(a), s = Math.sin(a); return V(p.x * c - p.y * s, p.x * s + p.y * c, p.z); }
+function rotate(p, x = 0, y = 0, z = 0) { return rotZ(rotY(rotX(p, x), y), z); }
+function angleDelta(a, b) { let d = (b - a + Math.PI) % (Math.PI * 2) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return d; }
 
-function cameraAt(t, followPoint=null){
-  const c=curveAt(t), progress=t/plan.metadata.duration, final=progress>=.94;
-  if(mode==='follow'&&followPoint)return{pos:add(followPoint,V(12,7,20)),target:followPoint,fov:40};
-  if(mode==='explore'){const cp=Math.cos(explorePitch),sp=Math.sin(explorePitch),cy=Math.cos(exploreYaw),sy=Math.sin(exploreYaw);return{pos:V(exploreDistance*cp*cy,exploreDistance*sp,exploreDistance*cp*sy),target:V(0,0,-5),fov:44}}
-  if(final){const f=ease(clamp((progress-.94)/.06));return{pos:V(lerp(48,90,f),lerp(24,56,f),lerp(62,118,f)),target:V(0,0,-9),fov:lerp(42,50,f)}}
-  const sec=sectionAt(t), si=sec?.index||0, slow=t*.052+si*.73, anticipation=c.anticipation, radius=46-5*c.energy-4*anticipation;
-  return{pos:V(c.pan*4+Math.cos(slow)*radius*.64,9+Math.sin(slow*.71)*9+anticipation*4,Math.sin(slow)*radius*.68+23),target:V(c.pan*(4+c.width*8),anticipation*2,0),fov:42};
+function curveAt(t) {
+  const s = plan.curves.samples;
+  if (!s.length) return { energy: 0, pan: 0, width: 0, harmonicity: 0, percussiveness: 0, spectral_motion: 0, onset: 0, bass: 0, brightness: 0, anticipation: 0, next_transition: null, time_to_transition: null };
+  if (t <= s[0].t) return s[0];
+  if (t >= s.at(-1).t) return s.at(-1);
+  let lo = 0, hi = s.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (s[m].t <= t) lo = m; else hi = m; }
+  const a = s[lo], b = s[hi], f = clamp((t - a.t) / (b.t - a.t)), n = {};
+  for (const k of ['energy', 'pan', 'width', 'harmonicity', 'percussiveness', 'spectral_motion', 'onset', 'bass', 'brightness', 'anticipation']) n[k] = lerp(a[k], b[k], f);
+  n.next_transition = a.next_transition ?? b.next_transition;
+  n.time_to_transition = a.time_to_transition === null ? b.time_to_transition : a.time_to_transition;
+  return n;
 }
-function makeProjector(cam){const forward=norm(sub(cam.target,cam.pos)), right=norm(cross(forward,V(0,1,0))), up=norm(cross(right,forward));const f=1/Math.tan(cam.fov*Math.PI/360),aspect=canvas.clientWidth/canvas.clientHeight;return(p)=>{const rel=sub(p,cam.pos),z=dot(rel,forward);if(z<=.1)return null;const x=dot(rel,right),y=dot(rel,up),ndcX=(x/z)*f/aspect,ndcY=(y/z)*f;return{x:(ndcX*.5+.5)*canvas.clientWidth,y:(-.5*ndcY+.5)*canvas.clientHeight,z,scale:(canvas.clientHeight*.5*f)/z}}}
+function sectionAt(t) { return plan.sections.find(s => t >= s.start && t < s.end) || plan.sections.at(-1) || null; }
+function sectionIndexAt(t) { return plan.sections.findIndex(s => t >= s.start && t < s.end); }
+function barAt(t) { return plan.bars.find(b => t >= b.start && t < b.end) || plan.bars.at(-1) || null; }
+function eventPulse(events, t, decay) {
+  let p = 0;
+  for (let i = events.length - 1; i >= 0; i--) {
+    const dt = t - events[i].time;
+    if (dt < 0) continue;
+    if (dt > decay * 5) break;
+    p = Math.max(p, events[i].strength * Math.exp(-dt / decay));
+  }
+  return p;
+}
 
-function motifState(id,t){const m=plan.motifs[id],c=curveAt(t),b=barAt(t),active=id===activeMotifId(t),pressure=b?.pressure??c.energy*.72,anticipation=c.anticipation,beat=Math.max(eventPulse(plan.events.beats,t,.22),eventPulse(plan.events.onsets,t,.12)*.55);let release=0;for(const tr of plan.events.transitions){const dt=t-tr.time;if(dt>=0&&dt<1.8){const kindScale=tr.kind==='collapse-release'?1:.52;release=Math.max(release,tr.novelty*kindScale*Math.exp(-dt*1.8))}}const orbitScale=(b?.orbit_scale??1.28-c.energy*.46)*(1-.20*anticipation)*(1+.28*release),spread=(b?.spatial_spread??(.75+c.width*1.55))*(.95+c.width*.28)*(1-.12*anticipation)*(1+.18*release),align=clamp(1-.48*pressure-.42*anticipation,.28,1),center=V(active?c.pan*(10+18*c.width):0,0,active?0:-18);return{m,c,b,active,pressure,orbitScale,spread,align,center,anticipation,release,beat}}
-function bodyWorld(ms,body,t){if(body.primary)return ms.center;const rate=body.angular_rate*(ms.b?.angular_velocity??(.72+ms.pressure*1.25)),a=body.phase+t*rate,r=body.orbit_radius*ms.orbitScale*ms.spread,inc=body.inclination*ms.align;let p=V(Math.cos(a)*r*(1+body.eccentricity),Math.sin(a+body.phase*.5)*r*Math.sin(inc)+body.vertical_bias,Math.sin(a)*r*(1-body.eccentricity*.55));p=rotate(p,inc*.14,ms.anticipation*.6+t*ms.m.precession,ms.m.plane_tilt*ms.align);return add(p,ms.center)}
-function orbitPoint(ms,body,a,t){const r=body.orbit_radius*ms.orbitScale*ms.spread,inc=body.inclination*ms.align;let p=V(Math.cos(a)*r*(1+body.eccentricity),Math.sin(a*2)*ms.m.fragility*.7*ms.align,Math.sin(a)*r*(1-body.eccentricity*.55));p=rotate(p,inc,ms.anticipation*.6+t*ms.m.precession,ms.m.plane_tilt*ms.align);return add(p,ms.center)}
+function motifConfig(id) {
+  const m = plan.motifs[id] || plan.motifs[Object.keys(plan.motifs)[0]];
+  return {
+    orbitScale: clamp(0.88 + (m.base_spread - 0.75) * 0.14, 0.84, 1.18),
+    planeTilt: clamp(m.plane_tilt * 0.48, -0.36, 0.36),
+    inclinationScale: clamp(0.62 + m.fragility * 0.62, 0.58, 1.28),
+    eccentricity: clamp(0.025 + m.fragility * 0.105, 0.025, 0.15),
+    starScale: clamp(0.9 + m.massiveness * 0.25, 0.9, 1.15),
+    ringStrength: clamp(0.12 + m.fragility * 0.33, 0.12, 0.42),
+    articulation: m.articulation,
+  };
+}
+function blendConfig(a, b, f) {
+  const out = {};
+  for (const k of Object.keys(a)) out[k] = lerp(a[k], b[k], f);
+  return out;
+}
+function configurationAt(t) {
+  if (!plan.sections.length) return motifConfig('FREE');
+  let idx = sectionIndexAt(t);
+  if (idx < 0) idx = plan.sections.length - 1;
+  const sec = plan.sections[idx];
+  const cur = motifConfig(sec.motif_id);
+  if (idx <= 0) return cur;
+  const prev = motifConfig(plan.sections[idx - 1].motif_id);
+  const blendWindow = Math.min(7.0, Math.max(3.5, (sec.end - sec.start) * 0.28));
+  const f = smooth((t - sec.start) / blendWindow);
+  return blendConfig(prev, cur, f);
+}
 
-function rgba(rgb,a){if(grayscale){const g=Math.round(rgb[0]*.3+rgb[1]*.59+rgb[2]*.11);return`rgba(${g},${g},${g},${a})`}return`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`}
-const pale=[196,211,255],violet=[188,171,255],blue=[112,145,225],white=[239,243,255];
+function spectacleAt(t) {
+  let best = { anticipation: 0, release: 0, strength: 0, event: null, index: -1 };
+  plan.events.transitions.forEach((event, index) => {
+    const dt = t - event.time;
+    const strong = event.kind === 'collapse-release' ? 1 : 0.52;
+    let anticipation = 0, release = 0;
+    if (dt >= -7 && dt < 0) anticipation = smooth((dt + 7) / 7) * event.novelty * strong;
+    if (dt >= 0 && dt < 5.5) release = Math.exp(-dt / 2.2) * event.novelty * strong;
+    const score = Math.max(anticipation, release);
+    if (score > Math.max(best.anticipation, best.release)) best = { anticipation, release, strength: event.novelty * strong, event, index };
+  });
+  return best;
+}
 
-function drawGlowLine(points, projector, color, alpha, width=1){let started=false;ctx.beginPath();for(const p of points){const s=projector(p);if(!s){started=false;continue}if(!started){ctx.moveTo(s.x,s.y);started=true}else ctx.lineTo(s.x,s.y)}ctx.strokeStyle=rgba(color,alpha*.18);ctx.lineWidth=width*4;ctx.shadowBlur=14;ctx.shadowColor=rgba(color,alpha*.8);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle=rgba(color,alpha);ctx.lineWidth=width;ctx.stroke()}
-function drawStars(projector){ctx.save();for(const s of stars){const p=projector(s.p);if(!p||p.z>170)continue;const a=s.a*clamp(1-p.z/190,.08,1);ctx.fillStyle=rgba(pale,a);const r=Math.max(.35,s.r*p.scale*.09);ctx.fillRect(p.x,p.y,r,r)}ctx.restore()}
-function drawCathedralRibs(ms,projector){if(!ms.active&&time<plan.metadata.duration*.94)return;const count=ms.m.ring_count*2+2,compression=1-.16*ms.pressure-.12*ms.anticipation,r1=(5+ms.m.massiveness*8)*compression,r2=(r1+12+ms.m.fragility*10)*compression,pts=[];for(let i=0;i<count;i++){const a=i/count*Math.PI*2;let p1=rotate(V(Math.cos(a)*r1,(-8-ms.m.fragility*6)*ms.align,Math.sin(a)*r1),0,time*ms.m.precession,ms.m.plane_tilt*ms.align),p2=rotate(V(Math.cos(a)*r2,(9+ms.m.massiveness*7)*ms.align,Math.sin(a)*r2),0,time*ms.m.precession,ms.m.plane_tilt*ms.align);pts.push([add(p1,ms.center),add(p2,ms.center)])}for(const seg of pts)drawGlowLine(seg,projector,blue,.055+ms.pressure*.05+ms.anticipation*.12,.55+ms.pressure*.25)}
-function drawMotifOrbits(ms,projector,t){if(!ms.active&&t<plan.metadata.duration*.94)return;for(const body of ms.m.bodies){if(body.primary)continue;const pts=[];for(let i=0;i<=q.orbitSteps;i++)pts.push(orbitPoint(ms,body,i/q.orbitSteps*Math.PI*2,t));const a=(ms.active?.13:.035)+ms.c.harmonicity*.17+ms.beat*.12+ms.pressure*.04;drawGlowLine(pts,projector,ms.m.architecture==='filigree'?violet:pale,a,.56+ms.m.fragility*.34+ms.pressure*.18)}}
-function drawPrimaryInscriptions(ms,projector,t){if(!ms.active&&t<plan.metadata.duration*.94)return;const primary=ms.m.bodies[0],base=primary.radius*(1.55+ms.m.fragility*.45),count=Math.max(2,ms.m.ring_count);for(let ring=0;ring<count;ring++){const pts=[],r=base+ring*(1.45+ms.m.fragility*1.2);for(let i=0;i<=90;i++){const a=i/90*Math.PI*2;let p=V(Math.cos(a)*r,Math.sin(a)*r,Math.sin(a*2)*.18*ring);p=rotate(p,Math.PI*.43+ring*.08*ms.align,t*ms.m.precession+ring*.36,ms.m.plane_tilt*ms.align);pts.push(add(p,ms.center))}drawGlowLine(pts,projector,ring%2?violet:pale,.07+ms.pressure*.06+ms.anticipation*.08,.45)}}
-function drawTrails(ms,projector,t){if(!ms.active&&t<plan.metadata.duration*.94)return;const trailCount=Math.round(10+24*ms.c.harmonicity+8*ms.m.fragility),step=.055+ms.c.percussiveness*.035;for(const body of ms.m.bodies){if(body.primary)continue;const pts=[];for(let i=trailCount;i>=0;i--)pts.push(bodyWorld(ms,body,Math.max(0,t-i*step)));for(let i=1;i<pts.length;i++){const a=(i/pts.length)**2*(.025+.20*ms.c.harmonicity+.09*ms.beat);drawGlowLine([pts[i-1],pts[i]],projector,ms.m.architecture==='filigree'?violet:pale,a,.5+ms.m.fragility*.32)}}}
-function drawHistory(projector,t){const final=t>=plan.metadata.duration*.94,sections=plan.sections.length?plan.sections:[{index:0,start:0,end:plan.metadata.duration,motif_id:'FREE',repeat:false}];for(const sec of sections){if(!final&&t<sec.start)continue;const m=plan.motifs[sec.motif_id],r=18+m.massiveness*13+sec.index*1.8,pts=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2;let p=V(Math.cos(a)*r*(1.08),Math.sin(a*2)*(2+m.fragility*4),Math.sin(a)*r*.94);p=rotate(p,sec.index*.31+m.plane_tilt,sec.index*.43+t*.008,sec.index*.18);p=add(p,V((sec.index-(sections.length-1)/2)*4.3,(sec.index%2?1:-1)*2.5,-sec.index*2.8));pts.push(p)}drawGlowLine(pts,projector,sec.repeat?violet:blue,final?.28:.10,.52)} }
-function drawTransition(projector,t){for(const tr of plan.events.transitions){const dt=t-tr.time;if(Math.abs(dt)>1.55)continue;const wave=Math.exp(-Math.abs(dt)*1.9)*tr.novelty,rad=5+Math.max(0,dt)*30;for(let layer=0;layer<4;layer++){const pts=[];for(let i=0;i<=100;i++){const a=i/100*Math.PI*2;pts.push(rotate(V(Math.cos(a)*(rad+layer*1.05),Math.sin(a)*(rad+layer*1.05),Math.sin(a*3)*(.7+layer*.25)),Math.PI*.44,layer*.13,.25))}drawGlowLine(pts,projector,layer%2?violet:white,wave*(.30-layer*.045),1.25-layer*.16)}if(tr.kind==='collapse-release'&&Math.abs(dt)<.5){const spokes=12;for(let i=0;i<spokes;i++){const a=i/spokes*Math.PI*2,r2=18+tr.novelty*16;drawGlowLine([V(Math.cos(a)*3,Math.sin(a)*3,0),V(Math.cos(a)*r2,Math.sin(a)*r2,(i%2-.5)*5)],projector,violet,wave*.10,.55)}}}}
-function drawBodies(projector,t){const sprites=[];for(const id of Object.keys(plan.motifs)){const ms=motifState(id,t);if(!ms.active&&t<plan.metadata.duration*.94)continue;for(const body of ms.m.bodies){const world=bodyWorld(ms,body,t),p=projector(world);if(!p)continue;sprites.push({p,world,body,ms})}}sprites.sort((a,b)=>b.p.z-a.p.z);for(const s of sprites){const {p,body,ms}=s,r=Math.max(.8,body.radius*p.scale*(body.primary?1:1+ms.beat*.04));ctx.save();if(body.primary){const grad=ctx.createRadialGradient(p.x-r*.28,p.y-r*.34,r*.08,p.x,p.y,r*1.05);grad.addColorStop(0,rgba([18,22,38],.72));grad.addColorStop(.62,rgba([4,6,13],.98));grad.addColorStop(.88,rgba([1,2,6],1));grad.addColorStop(1,rgba(pale,.12+ms.anticipation*.10));ctx.fillStyle=grad;ctx.shadowBlur=20+ms.beat*20;ctx.shadowColor=rgba(violet,.18+ms.beat*.28);ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=rgba(pale,.13+ms.anticipation*.16);ctx.lineWidth=Math.max(.6,r*.025);ctx.stroke()}else{const grad=ctx.createRadialGradient(p.x-r*.25,p.y-r*.3,.1,p.x,p.y,r);grad.addColorStop(0,rgba(white,.82));grad.addColorStop(.16,rgba(pale,.28));grad.addColorStop(.5,rgba([12,16,31],.95));grad.addColorStop(1,rgba([1,2,7],1));ctx.fillStyle=grad;ctx.shadowBlur=10+ms.beat*18;ctx.shadowColor=rgba(ms.m.architecture==='filigree'?violet:pale,.48);ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill()}ctx.restore()}return sprites}
-function drawAmbient(curve){const w=canvas.clientWidth,h=canvas.clientHeight;const g=ctx.createRadialGradient(w*.48,h*.46,0,w*.5,h*.5,Math.max(w,h)*.74);g.addColorStop(0,rgba([7,10,22],.38+curve.energy*.07));g.addColorStop(.5,rgba([2,3,10],.88));g.addColorStop(1,'rgb(1,1,5)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);const horizon=ctx.createLinearGradient(0,h*.25,0,h*.75);horizon.addColorStop(0,'rgba(0,0,0,0)');horizon.addColorStop(.48,rgba(violet,.018+curve.anticipation*.025));horizon.addColorStop(.52,rgba(blue,.012));horizon.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=horizon;ctx.fillRect(0,0,w,h)}
+function buildSystem() {
+  const rng = new Rng(plan.metadata.deterministic_seed + ':persistent-system');
+  const frag = plan.global.fragility, mass = plan.global.massiveness, dyn = plan.global.dynamic_range;
+  const count = plan.global.silence ? 1 : Math.max(4, Math.min(6, Math.round(4 + frag * 1.25 + dyn * 0.9)));
+  const starRadius = 4.7 + mass * 3.2;
+  const planets = [];
+  for (let i = 0; i < count; i++) {
+    const outer = i / Math.max(1, count - 1);
+    planets.push({
+      id: `planet-${i + 1}`,
+      radius: Math.max(0.65, (1.65 - outer * 0.52) * rng.range(0.78, 1.18) + mass * 0.35),
+      orbit: 13 + i * (7.4 + mass * 1.2) + rng.range(-0.8, 0.8),
+      phase: rng.range(0, Math.PI * 2),
+      rate: (0.042 + i * 0.0105) * (i % 2 ? 1 : -1) * rng.range(0.88, 1.12),
+      inclination: rng.range(-0.34, 0.34),
+      eccentricity: rng.range(0.015, 0.07),
+      ringed: i > 0 && rng.next() > 0.68,
+      shade: rng.range(0.72, 1.0),
+    });
+  }
+  return { starRadius, planets };
+}
 
-function resize(){const d=q.dpr,w=innerWidth,h=innerHeight;canvas.width=Math.floor(w*d);canvas.height=Math.floor(h*d);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(d,0,0,d,0,0)}
-function buildStars(){const rng=new Rng(plan.metadata.deterministic_seed+'stars');stars=[];const count=Math.max(80,Math.round(q.dust*Math.max(.18,plan.global.density_budget)));for(let i=0;i<count;i++){const r=rng.range(42,135),th=rng.range(0,Math.PI*2),ph=Math.acos(rng.range(-1,1));stars.push({p:V(r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph)*.72,r*Math.sin(ph)*Math.sin(th)),a:rng.range(.08,.5),r:rng.range(.4,1.5)})}}
-function formatTime(t){return`${Math.floor(t/60)}:${Math.floor(t%60).toString().padStart(2,'0')}`}
-function pauseMedia(){if(media&&!media.paused)media.pause()}
-function seekTo(t){time=clamp(t,0,plan.metadata.duration);if(media){pauseMedia();try{media.currentTime=time}catch{}}paused=true;updateQuery()}
-async function togglePlayback(){if(media){if(paused){try{if(media.readyState<1)await new Promise((resolve,reject)=>{media.addEventListener('loadedmetadata',resolve,{once:true});media.addEventListener('error',reject,{once:true})});media.currentTime=time;if(Math.abs(media.currentTime-time)>.75)await new Promise(resolve=>{const done=()=>resolve();media.addEventListener('seeked',done,{once:true});setTimeout(done,700)});await media.play();paused=false}catch(err){console.warn('audio playback unavailable',err);paused=true}}else{time=media.currentTime;media.pause();paused=true}}else paused=!paused;last=performance.now();updateQuery()}
-function updateQuery(){const n=new URLSearchParams(location.search);n.set('song',song);n.set('t',time.toFixed(2));n.set('paused',paused?'1':'0');history.replaceState(null,'','?'+n)}
-function rebuildSections(){const el=$('#sections');el.innerHTML='';for(const s of plan.sections){const b=document.createElement('button');b.textContent=s.motif_id+(s.repeat?' ↺':'');b.style.flexGrow=String(Math.max(1,s.end-s.start));b.title=`${s.motif_id} ${s.start.toFixed(2)}–${s.end.toFixed(2)}s`;b.onclick=()=>seekTo(s.start+.02);el.appendChild(b)}}
-function render(t){const c=curveAt(t),followId=activeMotifId(t),ms=motifState(followId,t),followBody=ms.m.bodies.find(b=>!b.primary),followPoint=followBody?bodyWorld(ms,followBody,t):ms.center,cam=cameraAt(t,followPoint),project=makeProjector(cam);drawAmbient(c);drawStars(project);drawHistory(project,t);for(const id of Object.keys(plan.motifs)){const state=motifState(id,t);drawCathedralRibs(state,project);drawPrimaryInscriptions(state,project,t);drawMotifOrbits(state,project,t);drawTrails(state,project,t)}drawTransition(project,t);const sprites=drawBodies(project,t);const sec=sectionAt(t),bar=barAt(t);liveState={song,time:+t.toFixed(3),section:sec?.motif_id||'FREE',repeat:sec?.repeat||false,bar:bar?.index??null,energy:+c.energy.toFixed(3),pressure:+(bar?.pressure??c.energy).toFixed(3),width:+c.width.toFixed(3),pan:+c.pan.toFixed(3),harmonicity:+c.harmonicity.toFixed(3),anticipation:+c.anticipation.toFixed(3),release:+ms.release.toFixed(3),alignment:+ms.align.toFixed(3),next_transition:c.next_transition,camera_mode:mode,quality,visible_bodies:sprites.length};window.__BALLET_STATE__=liveState;if(debugEnabled)$('#debug').textContent=JSON.stringify(liveState,null,2)}
-function frame(now){if(!paused){if(media&&!media.paused)time=Math.min(plan.metadata.duration,media.currentTime);else if(!media)time=Math.min(plan.metadata.duration,time+(now-last)/1000);if(time>=plan.metadata.duration){paused=true;pauseMedia()}}last=now;render(time);$('#timeline').value=String(Math.round(time/plan.metadata.duration*1000));$('#time').value=formatTime(time);$('#play').textContent=paused?'▶':'❚❚';$('#mode').textContent=mode.toUpperCase();requestAnimationFrame(frame)}
+function dynamicState(t) {
+  const c = curveAt(t), b = barAt(t), cfg = configurationAt(t), spectacle = spectacleAt(t);
+  const pressure = b?.pressure ?? c.energy * 0.65;
+  const beat = Math.max(eventPulse(plan.events.beats, t, 0.20), eventPulse(plan.events.onsets, t, 0.10) * 0.35);
+  const resonance = Math.max(spectacle.anticipation, spectacle.release * 0.72);
+  const orbitCompression = 1 - pressure * 0.09 - spectacle.anticipation * 0.08 + spectacle.release * 0.13;
+  const planeAlignment = 1 - spectacle.anticipation * 0.86 - pressure * 0.08;
+  return { c, b, cfg, spectacle, pressure, beat, resonance, orbitCompression, planeAlignment };
+}
 
-async function boot(){const base=await fetch('/public/plans/index.json').then(r=>{if(!r.ok)throw new Error('fixture index '+r.status);return r.json()});let real=[];try{const r=await fetch('/public/real-plans/index.json',{cache:'no-store'});if(r.ok)real=await r.json()}catch{}fixtures=[...base,...real];if(!fixtures.some(f=>f.id===song))song=fixtures[0].id;currentItem=fixtures.find(f=>f.id===song);$('#song').innerHTML=fixtures.map(f=>`<option value="${f.id}" ${f.id===song?'selected':''}>${f.label||f.id.replaceAll('_',' ')}</option>`).join('');const planUrl=currentItem.path||`/public/plans/${encodeURIComponent(song)}.json`;plan=await fetch(planUrl).then(r=>{if(!r.ok)throw new Error('scene plan '+r.status);return r.json()});time=clamp(Number.isFinite(requestedTime)?requestedTime:0,0,plan.metadata.duration);if(currentItem.audio){media=new Audio(currentItem.audio);media.preload='auto';media.addEventListener('ended',()=>{time=plan.metadata.duration;paused=true;updateQuery()});media.addEventListener('loadedmetadata',()=>{if(Number.isFinite(time))media.currentTime=time})}buildStars();rebuildSections();resize();$('#status').textContent=(currentItem.real?'REAL TRACK • ':'')+(plan.global.silence?'QUIET ORBITAL FIELD':`${Object.keys(plan.motifs).length} GRAVITATIONAL ${Object.keys(plan.motifs).length===1?'MOTIF':'MOTIFS'}`);if(media&&params.get('paused')==='0')paused=true;window.__BALLET_READY__=true;last=performance.now();requestAnimationFrame(frame)}
+function planetPosition(planet, index, t, ds) {
+  const count = system.planets.length;
+  const natural = planet.phase + t * planet.rate * (0.93 + ds.pressure * 0.22);
+  const alignmentTarget = 0.35 + index * (Math.PI * 2 / count);
+  const aligned = natural + angleDelta(natural, alignmentTarget) * clamp(ds.resonance * 0.9);
+  const focus = ds.spectacle.index >= 0 ? ds.spectacle.index % count : -1;
+  const sling = focus === index ? 1 + ds.spectacle.release * 0.22 : 1;
+  const r = planet.orbit * ds.cfg.orbitScale * ds.orbitCompression * sling;
+  const ecc = clamp(planet.eccentricity + ds.cfg.eccentricity * 0.45, 0.02, 0.16);
+  let p = V(Math.cos(aligned) * r * (1 + ecc), 0, Math.sin(aligned) * r * (1 - ecc));
+  const inc = planet.inclination * ds.cfg.inclinationScale * ds.planeAlignment;
+  p = rotate(p, inc, 0, ds.cfg.planeTilt * ds.planeAlignment);
+  return p;
+}
+function orbitPoint(planet, index, a, ds) {
+  const focus = ds.spectacle.index >= 0 ? ds.spectacle.index % system.planets.length : -1;
+  const sling = focus === index ? 1 + ds.spectacle.release * 0.22 : 1;
+  const r = planet.orbit * ds.cfg.orbitScale * ds.orbitCompression * sling;
+  const ecc = clamp(planet.eccentricity + ds.cfg.eccentricity * 0.45, 0.02, 0.16);
+  let p = V(Math.cos(a) * r * (1 + ecc), 0, Math.sin(a) * r * (1 - ecc));
+  const inc = planet.inclination * ds.cfg.inclinationScale * ds.planeAlignment;
+  return rotate(p, inc, 0, ds.cfg.planeTilt * ds.planeAlignment);
+}
 
-$('#play').onclick=()=>{togglePlayback()};$('#mode').onclick=()=>{mode=mode==='director'?'follow':mode==='follow'?'explore':'director';canvas.style.cursor=mode==='explore'?'grab':'default';updateQuery()};$('#timeline').oninput=()=>seekTo(Number($('#timeline').value)/1000*plan.metadata.duration);$('#song').onchange=()=>{const n=new URLSearchParams(location.search);n.set('song',$('#song').value);n.set('t','0');n.set('paused','1');location.search=n.toString()};
-addEventListener('resize',resize);addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();$('#play').click()}if(e.key==='d')$('#debug').classList.toggle('hidden');if(e.key==='h')document.querySelectorAll('.controls,.sections,.title-lockup,.status').forEach(el=>el.classList.toggle('hidden'))});
-canvas.addEventListener('pointerdown',e=>{if(mode!=='explore')return;dragging=true;lastPointer=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'});canvas.addEventListener('pointermove',e=>{if(!dragging||mode!=='explore')return;const dx=e.clientX-lastPointer[0],dy=e.clientY-lastPointer[1];exploreYaw-=dx*.006;explorePitch=clamp(explorePitch-dy*.005,-1.1,1.1);lastPointer=[e.clientX,e.clientY]});canvas.addEventListener('pointerup',()=>{dragging=false;canvas.style.cursor=mode==='explore'?'grab':'default'});canvas.addEventListener('wheel',e=>{if(mode==='explore'){e.preventDefault();exploreDistance=clamp(exploreDistance+e.deltaY*.04,24,150)}},{passive:false});
+function cameraAt(t, ds, followPoint = null) {
+  if (mode === 'follow' && followPoint) return { pos: add(followPoint, V(13, 7, 19)), target: followPoint, fov: 42 };
+  if (mode === 'explore') {
+    const cp = Math.cos(explorePitch), sp = Math.sin(explorePitch), cy = Math.cos(exploreYaw), sy = Math.sin(exploreYaw);
+    return { pos: V(exploreDistance * cp * cy, exploreDistance * sp, exploreDistance * cp * sy), target: V(0, 0, 0), fov: 45 };
+  }
+  const progress = t / plan.metadata.duration;
+  const finalPull = progress > 0.965 ? smooth((progress - 0.965) / 0.035) : 0;
+  const angle = 0.72 + t * 0.0165;
+  const distance = 74 + finalPull * 16;
+  const height = 25 + Math.sin(t * 0.006) * 4 + finalPull * 8;
+  return {
+    pos: V(Math.cos(angle) * distance, height, Math.sin(angle) * distance),
+    target: V(ds.c.pan * (1.5 + ds.c.width * 2.5), 0, 0),
+    fov: 44 + finalPull * 2,
+  };
+}
+function makeProjector(cam) {
+  const forward = norm(sub(cam.target, cam.pos)), right = norm(cross(forward, V(0, 1, 0))), up = norm(cross(right, forward));
+  const f = 1 / Math.tan(cam.fov * Math.PI / 360), aspect = canvas.clientWidth / canvas.clientHeight;
+  return (p) => {
+    const rel = sub(p, cam.pos), z = dot(rel, forward);
+    if (z <= 0.1) return null;
+    const x = dot(rel, right), y = dot(rel, up), ndcX = (x / z) * f / aspect, ndcY = (y / z) * f;
+    return { x: (ndcX * 0.5 + 0.5) * canvas.clientWidth, y: (-0.5 * ndcY + 0.5) * canvas.clientHeight, z, scale: (canvas.clientHeight * 0.5 * f) / z };
+  };
+}
 
-boot().catch(err=>{console.error(err);document.body.insertAdjacentHTML('beforeend',`<div class="fatal">${String(err)}</div>`)});
+function rgba(rgb, a) {
+  if (grayscale) { const g = Math.round(rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11); return `rgba(${g},${g},${g},${a})`; }
+  return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+}
+const pale = [202, 215, 255], violet = [181, 166, 246], blue = [103, 137, 213], white = [241, 244, 255], warm = [226, 217, 190];
+
+function drawAmbient(ds) {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const g = ctx.createRadialGradient(w * 0.50, h * 0.48, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+  g.addColorStop(0, rgba([7, 9, 18], 0.46 + ds.c.energy * 0.04));
+  g.addColorStop(0.56, rgba([2, 3, 9], 0.92));
+  g.addColorStop(1, 'rgb(1,1,5)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+}
+function drawStars(projector) {
+  ctx.save();
+  for (const s of stars) {
+    const p = projector(s.p); if (!p || p.z > 190) continue;
+    const a = s.a * clamp(1 - p.z / 210, 0.08, 1);
+    ctx.fillStyle = rgba(pale, a);
+    const r = Math.max(0.35, s.r * p.scale * 0.075);
+    ctx.fillRect(p.x, p.y, r, r);
+  }
+  ctx.restore();
+}
+function drawOrbit(planet, index, projector, ds) {
+  const pts = [];
+  for (let i = 0; i <= q.orbitSteps; i++) pts.push(orbitPoint(planet, index, i / q.orbitSteps * Math.PI * 2, ds));
+  ctx.beginPath(); let started = false;
+  for (const wp of pts) {
+    const p = projector(wp); if (!p) { started = false; continue; }
+    if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+  }
+  ctx.strokeStyle = rgba(index % 2 ? violet : blue, 0.13 + ds.spectacle.anticipation * 0.10);
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+}
+function drawRing(world, radius, tilt, projector, alpha) {
+  const pts = [];
+  for (let i = 0; i <= 72; i++) {
+    const a = i / 72 * Math.PI * 2;
+    pts.push(add(rotate(V(Math.cos(a) * radius, 0, Math.sin(a) * radius), tilt, 0.2, 0), world));
+  }
+  ctx.beginPath(); let started = false;
+  for (const wp of pts) {
+    const p = projector(wp); if (!p) { started = false; continue; }
+    if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+  }
+  ctx.strokeStyle = rgba(pale, alpha); ctx.lineWidth = 0.7; ctx.stroke();
+}
+function drawStar(projector, ds) {
+  const p = projector(V(0, 0, 0)); if (!p) return;
+  const radius = system.starRadius * ds.cfg.starScale * (1 + ds.beat * 0.012 + ds.spectacle.release * 0.12) * p.scale;
+  const corona = radius * (1.8 + ds.spectacle.release * 0.8);
+  ctx.save();
+  let g = ctx.createRadialGradient(p.x, p.y, radius * 0.2, p.x, p.y, corona);
+  g.addColorStop(0, rgba(warm, 0.42 + ds.spectacle.release * 0.35));
+  g.addColorStop(0.2, rgba(pale, 0.17 + ds.spectacle.release * 0.23));
+  g.addColorStop(1, rgba(violet, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, corona, 0, Math.PI * 2); ctx.fill();
+  g = ctx.createRadialGradient(p.x - radius * 0.25, p.y - radius * 0.27, radius * 0.05, p.x, p.y, radius);
+  g.addColorStop(0, rgba(white, 0.98));
+  g.addColorStop(0.28, rgba(warm, 0.95));
+  g.addColorStop(0.72, rgba([123, 128, 156], 0.88));
+  g.addColorStop(1, rgba([25, 28, 42], 0.96));
+  ctx.fillStyle = g; ctx.shadowBlur = 20 + ds.spectacle.release * 28; ctx.shadowColor = rgba(pale, 0.35 + ds.spectacle.release * 0.4);
+  ctx.beginPath(); ctx.arc(p.x, p.y, radius, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function drawPlanetSprite(item, projector, ds) {
+  const p = projector(item.world); if (!p) return;
+  const r = Math.max(1.5, item.planet.radius * p.scale);
+  ctx.save();
+  const g = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.35, r * 0.05, p.x, p.y, r);
+  const hi = Math.round(185 * item.planet.shade);
+  g.addColorStop(0, rgba([hi, hi + 8, Math.min(255, hi + 25)], 0.88));
+  g.addColorStop(0.22, rgba([68, 76, 103], 0.92));
+  g.addColorStop(0.68, rgba([14, 17, 28], 0.98));
+  g.addColorStop(1, rgba([2, 3, 8], 1));
+  ctx.fillStyle = g; ctx.shadowBlur = 8; ctx.shadowColor = rgba(pale, 0.18);
+  ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = rgba(pale, 0.12); ctx.lineWidth = 0.6; ctx.stroke();
+  ctx.restore();
+  if (item.planet.ringed) drawRing(item.world, item.planet.radius * 2.0, item.planet.inclination * 1.4 + 0.28, projector, ds.cfg.ringStrength * 0.65);
+}
+function drawSpectacle(projector, ds) {
+  if (!ds.spectacle.event || ds.spectacle.release < 0.03) return;
+  const release = ds.spectacle.release;
+  const elapsed = Math.max(0, time - ds.spectacle.event.time);
+  for (let layer = 0; layer < 2; layer++) {
+    const radius = 9 + elapsed * 13 + layer * 2.4;
+    const pts = [];
+    for (let i = 0; i <= 100; i++) {
+      const a = i / 100 * Math.PI * 2;
+      pts.push(rotate(V(Math.cos(a) * radius, 0, Math.sin(a) * radius), 0.35, 0, 0.14));
+    }
+    ctx.beginPath(); let started = false;
+    for (const wp of pts) {
+      const p = projector(wp); if (!p) { started = false; continue; }
+      if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+    }
+    ctx.strokeStyle = rgba(layer ? violet : white, release * (0.28 - layer * 0.07));
+    ctx.lineWidth = 1.2; ctx.stroke();
+  }
+}
+
+function render(t) {
+  const ds = dynamicState(t);
+  const positions = system.planets.map((planet, index) => ({ planet, world: planetPosition(planet, index, t, ds), index }));
+  const followPoint = positions.at(-1)?.world || V(0, 0, 0);
+  const cam = cameraAt(t, ds, followPoint), projector = makeProjector(cam);
+  drawAmbient(ds); drawStars(projector);
+  for (const item of positions) drawOrbit(item.planet, item.index, projector, ds);
+  drawSpectacle(projector, ds);
+  const sprites = positions.map(item => ({ ...item, kind: 'planet', p: projector(item.world) })).filter(item => item.p);
+  const starProjection = projector(V(0, 0, 0));
+  if (starProjection) sprites.push({ kind: 'star', p: starProjection });
+  sprites.sort((a, b) => b.p.z - a.p.z);
+  for (const item of sprites) {
+    if (item.kind === 'star') drawStar(projector, ds);
+    else drawPlanetSprite(item, projector, ds);
+  }
+  const sec = sectionAt(t);
+  liveState = {
+    song,
+    time: +t.toFixed(3),
+    section: sec?.motif_id || 'FREE',
+    repeat: sec?.repeat || false,
+    persistent_body_ids: ['star', ...system.planets.map(p => p.id)],
+    visible_bodies: system.planets.length + 1,
+    pressure: +ds.pressure.toFixed(3),
+    orbit_scale: +ds.cfg.orbitScale.toFixed(3),
+    plane_tilt: +ds.cfg.planeTilt.toFixed(3),
+    anticipation: +ds.spectacle.anticipation.toFixed(3),
+    release: +ds.spectacle.release.toFixed(3),
+    spectacle: ds.spectacle.event?.kind || null,
+    camera_mode: mode,
+    camera_distance: +len(cam.pos).toFixed(2),
+    quality,
+  };
+  window.__BALLET_STATE__ = liveState;
+  if (debugEnabled) $('#debug').textContent = JSON.stringify(liveState, null, 2);
+}
+
+function resize() {
+  const d = q.dpr, w = innerWidth, h = innerHeight;
+  canvas.width = Math.floor(w * d); canvas.height = Math.floor(h * d);
+  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+}
+function buildStars() {
+  const rng = new Rng(plan.metadata.deterministic_seed + ':stars-v2'); stars = [];
+  const count = Math.max(90, Math.round(q.dust * Math.max(0.25, plan.global.density_budget * 0.65)));
+  for (let i = 0; i < count; i++) {
+    const r = rng.range(60, 165), th = rng.range(0, Math.PI * 2), ph = Math.acos(rng.range(-1, 1));
+    stars.push({ p: V(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * 0.78, r * Math.sin(ph) * Math.sin(th)), a: rng.range(0.07, 0.42), r: rng.range(0.35, 1.25) });
+  }
+}
+function formatTime(t) { return `${Math.floor(t / 60)}:${Math.floor(t % 60).toString().padStart(2, '0')}`; }
+function pauseMedia() { if (media && !media.paused) media.pause(); }
+function seekTo(t) { time = clamp(t, 0, plan.metadata.duration); if (media) { pauseMedia(); try { media.currentTime = time; } catch {} } paused = true; updateQuery(); }
+async function togglePlayback() {
+  if (media) {
+    if (paused) {
+      try {
+        if (media.readyState < 1) await new Promise((resolve, reject) => { media.addEventListener('loadedmetadata', resolve, { once: true }); media.addEventListener('error', reject, { once: true }); });
+        media.currentTime = time;
+        await media.play(); paused = false;
+      } catch (err) { console.warn('audio playback unavailable', err); paused = true; }
+    } else { time = media.currentTime; media.pause(); paused = true; }
+  } else paused = !paused;
+  last = performance.now(); updateQuery();
+}
+function updateQuery() { const n = new URLSearchParams(location.search); n.set('song', song); n.set('t', time.toFixed(2)); n.set('paused', paused ? '1' : '0'); history.replaceState(null, '', '?' + n); }
+function rebuildSections() {
+  const el = $('#sections'); el.innerHTML = '';
+  for (const s of plan.sections) {
+    const b = document.createElement('button'); b.textContent = s.motif_id + (s.repeat ? ' ↺' : ''); b.style.flexGrow = String(Math.max(1, s.end - s.start));
+    b.title = `${s.motif_id} ${s.start.toFixed(2)}–${s.end.toFixed(2)}s`; b.onclick = () => seekTo(s.start + 0.02); el.appendChild(b);
+  }
+}
+function frame(now) {
+  if (!paused) {
+    if (media && !media.paused) time = Math.min(plan.metadata.duration, media.currentTime);
+    else if (!media) time = Math.min(plan.metadata.duration, time + (now - last) / 1000);
+    if (time >= plan.metadata.duration) { paused = true; pauseMedia(); }
+  }
+  last = now; render(time);
+  $('#timeline').value = String(Math.round(time / plan.metadata.duration * 1000)); $('#time').value = formatTime(time);
+  $('#play').textContent = paused ? '▶' : '❚❚'; $('#mode').textContent = mode.toUpperCase();
+  requestAnimationFrame(frame);
+}
+
+async function boot() {
+  const base = await fetch('/public/plans/index.json').then(r => { if (!r.ok) throw new Error('fixture index ' + r.status); return r.json(); });
+  let real = []; try { const r = await fetch('/public/real-plans/index.json', { cache: 'no-store' }); if (r.ok) real = await r.json(); } catch {}
+  fixtures = [...base, ...real]; if (!fixtures.some(f => f.id === song)) song = fixtures[0].id; currentItem = fixtures.find(f => f.id === song);
+  $('#song').innerHTML = fixtures.map(f => `<option value="${f.id}" ${f.id === song ? 'selected' : ''}>${f.label || f.id.replaceAll('_', ' ')}</option>`).join('');
+  const planUrl = currentItem.path || `/public/plans/${encodeURIComponent(song)}.json`;
+  plan = await fetch(planUrl).then(r => { if (!r.ok) throw new Error('scene plan ' + r.status); return r.json(); });
+  time = clamp(Number.isFinite(requestedTime) ? requestedTime : 0, 0, plan.metadata.duration);
+  if (currentItem.audio) {
+    media = new Audio(currentItem.audio); media.preload = 'auto';
+    media.addEventListener('ended', () => { time = plan.metadata.duration; paused = true; updateQuery(); });
+    media.addEventListener('loadedmetadata', () => { if (Number.isFinite(time)) media.currentTime = time; });
+  }
+  system = buildSystem(); buildStars(); rebuildSections(); resize();
+  $('#status').textContent = (currentItem.real ? 'REAL TRACK • ' : '') + `${system.planets.length + 1} PERSISTENT BODIES`;
+  if (media && params.get('paused') === '0') paused = true;
+  window.__BALLET_READY__ = true; last = performance.now(); requestAnimationFrame(frame);
+}
+
+$('#play').onclick = () => { togglePlayback(); };
+$('#mode').onclick = () => { mode = mode === 'director' ? 'follow' : mode === 'follow' ? 'explore' : 'director'; canvas.style.cursor = mode === 'explore' ? 'grab' : 'default'; updateQuery(); };
+$('#timeline').oninput = () => seekTo(Number($('#timeline').value) / 1000 * plan.metadata.duration);
+$('#song').onchange = () => { const n = new URLSearchParams(location.search); n.set('song', $('#song').value); n.set('t', '0'); n.set('paused', '1'); location.search = n.toString(); };
+addEventListener('resize', resize);
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); $('#play').click(); } if (e.key === 'd') $('#debug').classList.toggle('hidden'); if (e.key === 'h') document.querySelectorAll('.controls,.sections,.title-lockup,.status').forEach(el => el.classList.toggle('hidden')); });
+canvas.addEventListener('pointerdown', e => { if (mode !== 'explore') return; dragging = true; lastPointer = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
+canvas.addEventListener('pointermove', e => { if (!dragging || mode !== 'explore') return; const dx = e.clientX - lastPointer[0], dy = e.clientY - lastPointer[1]; exploreYaw -= dx * 0.006; explorePitch = clamp(explorePitch - dy * 0.005, -1.1, 1.1); lastPointer = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', () => { dragging = false; canvas.style.cursor = mode === 'explore' ? 'grab' : 'default'; });
+canvas.addEventListener('wheel', e => { if (mode === 'explore') { e.preventDefault(); exploreDistance = clamp(exploreDistance + e.deltaY * 0.04, 28, 150); } }, { passive: false });
+
+boot().catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', `<div class="fatal">${String(err)}</div>`); });
